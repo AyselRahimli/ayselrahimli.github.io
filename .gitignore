@@ -1,0 +1,29 @@
+# dependencies & build
+node_modules/
+dist/
+.astro/
+
+# PRIVATE SOURCE MATERIAL — never commit (CV originals, transcripts, recommendation letters, raw photos)
+_private/
+
+# test artefacts
+test-results/
+playwright-report/
+.lighthouseci/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+node_modules
+
+# Private working notes (claims audit, open decisions, admissions advice): keep local
+docs/content-verification.md
+docs/missing-assets.md
+docs/recommendations.md

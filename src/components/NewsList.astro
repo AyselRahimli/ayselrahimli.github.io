@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { fmtDate, url } from '@/lib/url';
+interface Props { items: CollectionEntry<'news'>[] }
+const { items } = Astro.props;
+---
+<ol class="divide-y divide-rule">
+  {
+    items.map((n) => (
+      <li class="grid gap-1 py-4 sm:grid-cols-[7rem_1fr] sm:gap-6">
+        <time class="font-sans text-sm font-medium text-faint" datetime={n.data.date}>{fmtDate(n.data.date)}</time>
+        <p class="text-[1rem] leading-relaxed">
+          {n.data.text}
+          {n.data.href && (
+            <a class="link-arrow ml-1 text-sm" href={url(n.data.href)} aria-label="More about this">
+              <span aria-hidden="true">→</span>
+            </a>
+          )}
+        </p>
+      </li>
+    ))
+  }
+</ol>

@@ -1,0 +1,96 @@
+---
+import Base from '@/layouts/Base.astro';
+import StatusTag from '@/components/StatusTag.astro';
+import Figure from '@/components/Figure.astro';
+import { getCollection, render } from 'astro:content';
+import { getProjects } from '@/lib/content';
+import { url, isExternal } from '@/lib/url';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((p) => ({ params: { id: p.id }, props: { project: p } }));
+}
+
+const { project } = Astro.props;
+const d = project.data;
+const { Content, headings } = await render(project);
+const toc = headings.filter((h) => h.depth === 2);
+const ordered = (await getProjects()).filter((p) => p.data.caseStudy === d.caseStudy);
+const idx = ordered.findIndex((p) => p.id === project.id);
+const next = ordered[(idx + 1) % ordered.length];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: d.title,
+    abstract: d.summary,
+    author: { '@type': 'Person', name: 'Aysel Rahimli' },
+    ...(d.collaborators.length ? { contributor: d.collaborators.map((c) => ({ '@type': 'Person', name: c.split(',')[0] })) } : {}),
+  },
+];
+const facts = [
+  ['Period', d.period],
+  ['Role', d.role],
+  ['Context', d.context],
+  ['Recognition', d.recognition],
+  ['Collaborators', d.collaborators.join('; ')],
+].filter(([, v]) => v) as [string, string][];
+---
+<Base title={d.short ?? d.title} description={d.summary} ogType="article" jsonLd={jsonLd}>
+  <article>
+    <header class="wrap pt-12 pb-10 sm:pt-16">
+      <p class="font-sans text-sm"><a class="link" href={url('/research/')}>← Research</a></p>
+      <div class="mt-8 flex flex-wrap gap-2">
+        {d.caseStudy && <span class="tag">Case study</span>}
+        <StatusTag status={d.status} />
+      </div>
+      <h1 class="mt-4 max-w-[24ch] font-serif text-[2.2rem] leading-[1.1] sm:text-[3rem]">{d.title}</h1>
+      <p class="mt-6 max-w-[62ch] text-[1.15rem] leading-relaxed text-muted">{d.summary}</p>
+    </header>
+
+    <div class="wrap grid gap-12 lg:grid-cols-[15rem_1fr] lg:gap-16">
+      <aside class="lg:sticky lg:top-24 lg:self-start" aria-label="Project details">
+        <dl class="space-y-4 border-t border-ink pt-4 font-sans text-[0.88rem]">
+          {facts.map(([k, v]) => (
+            <div><dt class="eyebrow mb-0.5 text-faint">{k}</dt><dd class="leading-snug">{v}</dd></div>
+          ))}
+          {d.methods.length > 0 && (
+            <div><dt class="eyebrow mb-0.5 text-faint">Methods</dt><dd class="leading-snug">{d.methods.join(', ')}</dd></div>
+          )}
+          {d.links.length > 0 && (
+            <div>
+              <dt class="eyebrow mb-1 text-faint">Links</dt>
+              <dd><ul class="space-y-1">{d.links.map((l) => <li><a class="link" href={isExternal(l.href) ? l.href : url(l.href)}>{l.label}</a></li>)}</ul></dd>
+            </div>
+          )}
+        </dl>
+        {toc.length > 3 && (
+          <nav aria-label="On this page" class="mt-8 hidden border-t border-rule pt-4 font-sans text-[0.85rem] lg:block">
+            <p class="eyebrow mb-2 text-faint">On this page</p>
+            <ul class="space-y-1.5">{toc.map((h) => <li><a class="text-muted hover:text-accent" href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+          </nav>
+        )}
+      </aside>
+
+      <div class="min-w-0 max-w-[46rem]">
+        {d.confidential && (
+          <p class="mb-8 border-l-2 border-rule-strong pl-4 font-sans text-[0.9rem] leading-relaxed text-muted">{d.confidential}</p>
+        )}
+        {!d.caseStudy && d.cover && <Figure src={d.cover.src} alt={d.cover.alt} class="mb-8" loading="eager" />}
+        <div class="prose-research [&>h2:first-child]:mt-0 [&>h2:first-child]:border-0 [&>h2:first-child]:pt-0">
+          <Content />
+        </div>
+      </div>
+    </div>
+
+    {next && next.id !== project.id && (
+      <nav aria-label="Next project" class="wrap mt-20">
+        <a href={url(`/projects/${next.id}/`)} class="group block border-t border-ink pt-6">
+          <span class="eyebrow text-faint">Next {d.caseStudy ? 'case study' : 'project'}</span>
+          <span class="mt-2 block font-serif text-[1.6rem] group-hover:text-accent">{next.data.short ?? next.data.title} →</span>
+        </a>
+      </nav>
+    )}
+  </article>
+</Base>

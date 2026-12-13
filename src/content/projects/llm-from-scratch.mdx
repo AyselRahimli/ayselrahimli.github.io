@@ -1,0 +1,119 @@
+---
+title: 'Building a GPT-Style Language Model from First Principles'
+short: 'LLM from scratch'
+summary: 'A PyTorch re-implementation of a GPT-2-style model, covering tokenisation, causal multi-head attention, pretraining, loading OpenAI weights, classification and instruction fine-tuning, LLM-as-judge evaluation and LoRA, written to understand each mechanism rather than call it from a library.'
+period: '2026'
+status: completed
+caseStudy: true
+thumb: gpt
+featured: true
+order: 3
+role: 'Individual study project'
+context: 'Following Sebastian Raschka, Build a Large Language Model (From Scratch), chapters 2–7 and appendices D–E'
+themes: ['learning']
+methods: ['PyTorch', 'Transformers', 'Causal attention', 'Fine-tuning', 'LoRA']
+links:
+  - { label: 'Code on GitHub', href: 'https://github.com/AyselRahimli/LLM_From_Scratch' }
+---
+
+import Diagram from '@/components/Diagram.astro';
+import Callout from '@/components/Callout.astro';
+import GPTArchitecture from '@/components/diagrams/GPTArchitecture.astro';
+
+<Callout title="What this project is">
+  <p>A structured, hands-on re-implementation that follows Sebastian Raschka's <em>Build a Large Language Model (From Scratch)</em>, chapter by chapter. The architecture, datasets and hyperparameters are the book's. The aim was understanding, not novelty: writing every component by hand, in my own words and comments, before relying on it inside larger agent systems.</p>
+</Callout>
+
+## Why build it from scratch
+
+My daily work involves orchestrating LLM agents, and many agent failures trace back to properties of the underlying model: what attention can and cannot carry across a long context, how fine-tuning changes behaviour, why a model stops or does not stop generating. I wanted to understand those properties at the level of tensors rather than API calls.
+
+## What I implemented
+
+<Diagram label="GPT-2 architecture" caption="The model as implemented: GPT-2 small configuration (124M parameters, 12 layers, 12 heads, 768-dimensional embeddings), plus the three adaptation routes built on top of it.">
+  <GPTArchitecture />
+</Diagram>
+
+**Text to tensors.** A regex tokenizer with special tokens, then GPT-2's byte-pair encoding through `tiktoken`; a sliding-window dataset that turns a corpus into next-token prediction pairs; token and absolute positional embeddings.
+
+**Attention, step by step.** Dot-product attention computed by hand, then trainable self-attention, then causal masking, implemented in two equivalent ways to see why the second is preferred:
+
+```python
+# Method A: zero out the upper triangle, then re-normalize rows
+mask_simple = torch.tril(torch.ones(context_length, context_length))
+masked_simple = attn_weights * mask_simple
+masked_simple_norm = masked_simple / masked_simple.sum(dim=-1, keepdim=True)
+
+# Method B (more efficient): put -inf above the diagonal BEFORE softmax.
+# exp(-inf) = 0, so softmax gives those positions weight 0 automatically.
+mask = torch.triu(torch.ones(context_length, context_length), diagonal=1)
+masked = attn_scores.masked_fill(mask.bool(), -torch.inf)
+attn_weights = torch.softmax(masked / keys.shape[-1]**0.5, dim=-1)
+```
+
+Multi-head attention was then rewritten from a loop over heads into a single batched computation by reshaping and transposing the head dimension:
+
+```python
+# Split last dim: d_out -> (num_heads, head_dim), then move heads forward
+keys    = keys.view(b, num_tokens, self.num_heads, self.head_dim).transpose(1, 2)
+queries = queries.view(b, num_tokens, self.num_heads, self.head_dim).transpose(1, 2)
+values  = values.view(b, num_tokens, self.num_heads, self.head_dim).transpose(1, 2)
+
+# Attention scores for every head at once: (b, num_heads, num_tokens, num_tokens)
+attn_scores = queries @ keys.transpose(2, 3)
+attn_scores.masked_fill_(self.mask.bool()[:num_tokens, :num_tokens], -torch.inf)
+```
+
+**The GPT model.** LayerNorm, GELU, the feed-forward block, shortcut connections (including a small experiment showing how they keep gradients from vanishing in deep stacks), pre-LayerNorm transformer blocks, weight tying and parameter counting, and greedy text generation.
+
+**Pretraining and loading GPT-2.** Cross-entropy and perplexity, a training loop on a short story, temperature scaling and top-k sampling, checkpointing, and mapping OpenAI's released GPT-2 weights into my own module structure, which is a good test of whether every tensor shape is right.
+
+**Classification fine-tuning.** Turning the language model into a spam classifier by replacing the output head with two classes, training only the last transformer block, the final LayerNorm and the new head, and reading the prediction from the *last* token, the only position that has attended to the whole message under causal masking.
+
+**Instruction fine-tuning.** Alpaca-style prompts on GPT-2 medium (355M). The custom collate function keeps exactly one end-of-text token as a target, so the model learns to stop, and masks the remaining padding from the loss:
+
+```python
+new_item += [pad_token_id]  # one <|endoftext|> so the model learns to stop
+padded = new_item + [pad_token_id] * (batch_max_length - len(new_item))
+inputs, targets = torch.tensor(padded[:-1]), torch.tensor(padded[1:])
+mask = targets == pad_token_id
+indices = torch.nonzero(mask).squeeze()
+if indices.numel() > 1:
+    targets[indices[1:]] = ignore_index  # keep the first pad as the "end" signal
+```
+
+Responses were scored automatically by a locally served Llama 3 model, a first encounter with the strengths and weaknesses of LLM-as-judge evaluation.
+
+**Training extras and LoRA.** Linear warm-up, cosine decay and gradient clipping; then low-rank adaptation, where a frozen weight matrix is augmented with a trainable update αAB. Initialising B to zero means the adapted model starts *exactly* at the pretrained one:
+
+```python
+class LoRALayer(nn.Module):
+    def __init__(self, in_dim, out_dim, rank, alpha):
+        super().__init__()
+        self.A = nn.Parameter(torch.empty(in_dim, rank))
+        nn.init.kaiming_uniform_(self.A, a=math.sqrt(5))  # same init as nn.Linear
+        self.B = nn.Parameter(torch.zeros(rank, out_dim))  # zeros -> starts as "no change"
+        self.alpha = alpha
+
+    def forward(self, x):
+        return self.alpha * (x @ self.A @ self.B)
+```
+
+## Evaluation
+
+The repository is a learning implementation and does not include training logs or result files, so no accuracy or loss figures are reported here. The book's reference values were used as sanity checks while working through each chapter.
+
+## Limitations
+
+- It follows the book closely; it is a study of established methods, not new research.
+- Scripts were reorganised after upload, so some cross-file imports need updating before the repository runs end to end.
+- Experiments use deliberately small data (a short story, a public SMS spam dataset, about 1,100 instruction examples).
+
+## What it changed in my research
+
+Having written attention masks and loss masks by hand, I read agent failures differently. When an orchestrated model "forgets" a constraint, the question is no longer abstract: what was in its context window, in what position, and what did training reward it for attending to? That way of thinking now shapes how I study information loss in [multi-agent systems](/projects/multi-agent-orchestration/).
+
+## Next steps
+
+- Re-run the classification and LoRA experiments with logged metrics, comparing full fine-tuning, last-block fine-tuning and LoRA at several ranks on the same split.
+- Use the from-scratch model as a transparent testbed for [machine unlearning](/projects/machine-unlearning/): how far can the influence of specific training examples be removed, and how would we know?

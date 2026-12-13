@@ -1,0 +1,64 @@
+---
+import Arrow from './Arrow.astro';
+const A = 'gpt';
+const main = [
+  { y: 14, t: 'Raw text', s: '' },
+  { y: 66, t: 'BPE tokens', s: 'GPT-2 vocabulary, 50,257 ids (tiktoken)' },
+  { y: 118, t: 'Token + positional embeddings', s: '768-d, context 1,024' },
+];
+const block = [
+  { y: 196, t: 'LayerNorm' },
+  { y: 236, t: 'Causal multi-head attention', s: '12 heads, mask −∞ above diagonal' },
+  { y: 286, t: 'LayerNorm' },
+  { y: 326, t: 'Feed-forward', s: '768 → 3,072 → 768, GELU' },
+];
+---
+<svg class="dg" viewBox="0 0 820 470" role="img" aria-labelledby="gpt-title gpt-desc">
+  <title id="gpt-title">GPT-2 style model as implemented in the repository</title>
+  <desc id="gpt-desc">Text is tokenised with byte-pair encoding, embedded with token and positional embeddings, and passed through twelve pre-LayerNorm transformer blocks with causal multi-head attention and a GELU feed-forward network, each wrapped in residual connections. A final LayerNorm and linear head produce next-token logits. On the right, three adaptation routes: a two-class classification head, instruction fine-tuning on GPT-2 medium, and low-rank adapters.</desc>
+  <Arrow id={A} />
+  {main.map((b) => (
+    <>
+      <rect class="box-soft" x="20" y={b.y} width="330" height="40" rx="3" />
+      <text class="t" x="34" y={b.y + (b.s ? 17 : 25)}>{b.t}</text>
+      {b.s && <text class="ts" x="34" y={b.y + 32}>{b.s}</text>}
+      <line class="ln" x1="185" y1={b.y + 40} x2="185" y2={b.y + 50} marker-end={`url(#${A}-arr)`} />
+    </>
+  ))}
+  <rect x="10" y="176" width="370" height="200" fill="none" stroke="#1c5fae" stroke-width="1.2" rx="4" />
+  <text class="ta" x="370" y="193" text-anchor="end">Transformer block × 12</text>
+  {block.map((b) => (
+    <>
+      <rect class="box" x="40" y={b.y} width="270" height={b.s ? 40 : 28} rx="3" />
+      <text class="t" x="54" y={b.y + (b.s ? 17 : 19)}>{b.t}</text>
+      {b.s && <text class="ts" x="54" y={b.y + 32}>{b.s}</text>}
+    </>
+  ))}
+  <path class="ln" d="M28,186 L28,280 L38,280" marker-end={`url(#${A}-arr)`} />
+  <text class="ts" x="318" y="282">+ residual</text>
+  <path class="ln" d="M28,280 L28,370 L38,370" />
+  <text class="ts" x="318" y="372">+ residual</text>
+  <line class="ln" x1="185" y1="376" x2="185" y2="392" marker-end={`url(#${A}-arr)`} />
+  <rect class="box-soft" x="20" y="394" width="330" height="40" rx="3" />
+  <text class="t" x="34" y="411">Final LayerNorm → linear output head</text>
+  <text class="ts" x="34" y="426">logits over the vocabulary; weights loaded from OpenAI GPT-2</text>
+
+  <!-- adaptation routes -->
+  <text class="t" x="470" y="40">Adaptation routes implemented</text>
+  <path class="ln-d" d="M350,414 C420,414 410,100 455,100" />
+  <path class="ln-d" d="M350,414 C420,414 410,220 455,220" />
+  <path class="ln-d" d="M350,414 C420,414 410,340 455,340" />
+  <rect class="box" x="458" y="66" width="350" height="70" rx="3" />
+  <text class="t" x="472" y="88">Classification fine-tuning</text>
+  <text class="ts" x="472" y="106">GPT-2 124M + 2-class head (SMS spam). Trains only the</text>
+  <text class="ts" x="472" y="121">last block, final LayerNorm and head; last-token readout.</text>
+  <rect class="box" x="458" y="182" width="350" height="76" rx="3" />
+  <text class="t" x="472" y="204">Instruction fine-tuning</text>
+  <text class="ts" x="472" y="222">GPT-2 medium 355M, Alpaca-style prompts, padding masked</text>
+  <text class="ts" x="472" y="237">with ignore index −100; responses scored by a local</text>
+  <text class="ts" x="472" y="252">Llama 3 judge.</text>
+  <rect class="box-accent" x="458" y="304" width="350" height="70" rx="3" />
+  <text class="t" x="472" y="326">LoRA (parameter-efficient)</text>
+  <text class="ts" x="472" y="344">Frozen W plus a trainable low-rank update α·A·B,</text>
+  <text class="ts" x="472" y="359">rank 16, α = 16; B initialised to zero.</text>
+</svg>

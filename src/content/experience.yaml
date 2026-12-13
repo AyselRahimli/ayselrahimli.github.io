@@ -1,0 +1,70 @@
+# kind: work | internship | research | leadership | education
+# Dates as YYYY-MM. Omit `end` for current roles.
+
+- id: socar-tech
+  org: 'SOCAR Tech'
+  role: 'Junior Security Research Specialist, Security Research & Engineering'
+  start: '2026-05'
+  location: 'Baku, Azerbaijan'
+  kind: research
+  summary: 'Research and engineering on LLM agents for security operations: designed the agent-orchestration layer of a multi-agent platform supporting SOC workflows, contributed Model Context Protocol (MCP) improvements, built a multi-agent system that triages static-analysis (SAST) findings, and began theoretical work on machine unlearning under adversarial conditions.'
+
+- id: abb
+  org: 'ABB (Bank ABB)'
+  role: 'Data Science & Engineering Intern'
+  start: '2025-06'
+  end: '2025-09'
+  location: 'Baku, Azerbaijan'
+  kind: internship
+  summary: 'Built a probability-based credit-risk model from financial and behavioural data; designed ETL workflows across relational and document databases, orchestrated with Apache Airflow and containerised with Docker.'
+
+- id: 4sim
+  org: '4SIM Azerbaijan'
+  role: 'NLP / Chatbot Development Intern'
+  start: '2024-10'
+  end: '2025-01'
+  location: 'Baku, Azerbaijan'
+  kind: internship
+  summary: 'Fine-tuned BERT-based models to improve chatbot answer accuracy; ran evaluation and robustness testing.'
+
+- id: aiesec
+  org: 'AIESEC USA'
+  role: 'Data Analyst (remote)'
+  start: '2024-09'
+  end: '2025-01'
+  kind: leadership
+  summary: 'Built KPI dashboards in Python and Power BI and presented monthly data-driven recommendations to international HR teams.'
+
+- id: headstarter
+  org: 'HeadStarter AI'
+  role: 'Software Engineering Fellow (remote)'
+  start: '2024-07'
+  end: '2024-09'
+  kind: internship
+  summary: 'Built seven AI product prototypes with a global team under structured mentorship, including speech-interface chatbots (Azure Speech, Whisper) and YOLOv5 object detection.'
+
+- id: emerson
+  org: 'Emerson Process Management'
+  role: 'AI Intern'
+  start: '2024-06'
+  end: '2024-07'
+  location: 'Baku, Azerbaijan'
+  kind: internship
+  summary: 'Built and deployed “Queries for Engineers”, an NLP document-search application that answers engineers’ questions from research articles and technical documentation.'
+
+- id: bhos
+  org: 'Baku Higher Oil School'
+  role: 'B.Eng., Process Automation Engineering'
+  start: '2022-09'
+  end: '2027-06'
+  location: 'Baku, Azerbaijan'
+  kind: education
+  summary: 'Control systems, mathematical modelling, instrumentation and process dynamics, the engineering foundation for studying how intelligent systems behave inside larger systems.'
+
+- id: comsats
+  org: 'COMSATS'
+  role: 'Junior AI and Applications Bootcamp (10 weeks), Certificate of Qualification'
+  start: '2023-10'
+  end: '2023-12'
+  kind: education
+  summary: 'Ten-week bootcamp in artificial intelligence and its applications, 23 October – 30 December 2023.'

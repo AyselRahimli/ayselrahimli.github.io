@@ -1,0 +1,39 @@
+---
+import Arrow from './Arrow.astro';
+const A = 'nv';
+const row1 = [
+  { x: 10, w: 150, t: 'Road geometry', s: ['Istanbul, OSM shapefiles'] },
+  { x: 190, w: 170, t: 'Segment line graph', s: ['segments = nodes', 'shared endpoint = edge'] },
+  { x: 390, w: 190, t: 'Synthetic traffic generator', s: ['22 features per segment-hour', 'rush hour, weather, weekend'], accent: true },
+  { x: 610, w: 150, t: 'Sliding windows', s: ['12 h history → next hour', 'time-ordered 80/20 split'] },
+];
+const row2 = [
+  { x: 610, w: 150, t: 'Spatial encoder', s: ['2-layer GCN applied', 'at every time step'] },
+  { x: 390, w: 190, t: 'Temporal encoder', s: ['PatchTST-style transformer', 'patch 4, 3 layers, 8 heads'] },
+  { x: 190, w: 170, t: 'Next-hour speed', s: ['per road segment', 'Huber loss, Adam'] },
+  { x: 10, w: 150, t: 'Prediction API + map', s: ['Flask, Leaflet'] },
+];
+---
+<svg class="dg" viewBox="0 0 770 250" role="img" aria-labelledby="nv-title nv-desc">
+  <title id="nv-title">Navetra forecasting pipeline</title>
+  <desc id="nv-desc">Istanbul road geometry is converted into a line graph of road segments. A synthetic traffic generator produces hourly features for each segment. Twelve-hour windows feed a graph convolutional network at each time step, followed by a PatchTST-style temporal transformer that predicts next-hour speed for every segment, served through an API and a web map.</desc>
+  <Arrow id={A} />
+  {row1.map((b, i) => (
+    <>
+      <rect class={b.accent ? 'box-accent' : 'box'} x={b.x} y="20" width={b.w} height="78" rx="3" />
+      <text class="t" x={b.x + 12} y="44">{b.t}</text>
+      {b.s.map((s, j) => <text class="ts" x={b.x + 12} y={64 + j * 15}>{s}</text>)}
+      {i < row1.length - 1 && <line class="ln" x1={b.x + b.w + 2} y1="59" x2={row1[i + 1].x - 2} y2="59" marker-end={`url(#${A}-arr)`} />}
+    </>
+  ))}
+  <path class="ln" d="M685,98 L685,140" marker-end={`url(#${A}-arr)`} />
+  {row2.map((b, i) => (
+    <>
+      <rect class="box" x={b.x} y="142" width={b.w} height="78" rx="3" />
+      <text class="t" x={b.x + 12} y="166">{b.t}</text>
+      {b.s.map((s, j) => <text class="ts" x={b.x + 12} y={186 + j * 15}>{s}</text>)}
+      {i < row2.length - 1 && <line class="ln" x1={b.x - 2} y1="181" x2={row2[i + 1].x + row2[i + 1].w + 2} y2="181" marker-end={`url(#${A}-arr)`} />}
+    </>
+  ))}
+  <text class="ts" x="10" y="244">Alternative models in the code: a 2-layer GCN on the last time step, and a GAT + temporal-attention model.</text>
+</svg>

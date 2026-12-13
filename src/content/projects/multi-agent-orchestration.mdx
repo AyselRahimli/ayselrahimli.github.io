@@ -1,0 +1,110 @@
+---
+title: 'Where Multi-Agent AI Systems Lose Information'
+short: 'Reliability of multi-agent AI orchestration'
+summary: 'What breaks when LLM agents work inside a real Security Operations Center: five failure cases in which a system reported success, completeness, identity or delegation that it could not prove, and the evidence-based design that followed.'
+period: '2026 – present'
+status: ongoing
+caseStudy: true
+thumb: agents
+featured: true
+order: 1
+role: 'Designed and built the agent-orchestration layer; implemented Model Context Protocol (MCP) improvements'
+context: 'SOCAR Tech, Security Research & Engineering'
+themes: ['agent-reliability']
+methods: ['LLM agents', 'Multi-agent orchestration', 'Model Context Protocol', 'Human-in-the-loop', 'Failure analysis']
+links:
+  - { label: 'DeepSec 2026 talk', href: 'https://deepsec.net/schedule.html' }
+confidential: 'This page describes material presented publicly at DeepSec 2026. Internal identifiers, configurations, data and vendor details have been removed.'
+---
+
+import Diagram from '@/components/Diagram.astro';
+import Callout from '@/components/Callout.astro';
+import AgentOrchestration from '@/components/diagrams/AgentOrchestration.astro';
+
+## Overview
+
+Language-model agents are now trusted with multi-step work: reading alerts, querying security products, correlating evidence and proposing actions. Splitting that work across a manager and several specialist agents makes each step simpler. It also creates a new kind of failure. Every handoff, between analyst and agent, between agents, and between an agent and a tool, is a point where information can be dropped, invented or misreported.
+
+Since May 2026 I have worked on a multi-agent assistant that supports analysts in a Security Operations Center (SOC) at SOCAR Tech. I designed and built its orchestration layer and implemented improvements to how agents reach security products through the Model Context Protocol (MCP). When we audited how far one analyst question travels, we counted **more than 30 LLM calls across seven layers** between the question and the tool.
+
+## Research question
+
+**When a task passes through a chain of LLM agents and tools, what information is lost at each handoff, and how can an analyst tell whether a confident answer is actually backed by evidence?**
+
+## Why it matters
+
+Single-model benchmarks ask whether a model can answer a question. Deployed agent systems fail differently: each component behaves reasonably, yet the composed system states something none of them can support. A human approval step is often presented as the safety net, but the approver sees only what reaches the screen.
+
+The same structure appears wherever agents coordinate, from software engineering assistants to scientific workflows. Security operations are a demanding setting in which to study it, because inputs are noisy, actions have consequences, and every conclusion must be traceable.
+
+<Diagram label="Multi-agent SOC assistant with failure points" caption="The assistant as presented at DeepSec 2026, simplified. Numbers mark where each of the five failure cases below occurred." minWidth={700}>
+  <AgentOrchestration />
+</Diagram>
+
+## What broke: five cases
+
+Each case comes from a real session with real access to working security products, always with a human approving write actions.
+
+### 1. Phantom success
+The analyst read: *"Tag assigned. The endpoint is reachable."* In fact the tagging action was still waiting for approval at the tool gateway. No tool had run. The analyst saw only the manager agent's summary, which reported an intention as an outcome.
+**Change:** the manager now checks the gateway's execution state before it can report a result. If approval is pending, it says so and pauses further tool calls; if nothing executed, it returns a fixed response stating that no operation ran.
+
+### 2. The count that wasn't
+The analyst asked *"How many?"* The security product reported **2,422** matching results; the agent answered **18**, the number of rows on the first page. The model had counted exactly what it was given. The total had been discarded earlier, by our own ingestion code, before any model saw it.
+**Change:** saved results now keep the product's declared total alongside the rows, with a flag saying whether the result is complete. A trustworthy reply distinguishes *"I retrieved 18 rows; the product reports 2,422 matches"* from *"I retrieved 18 rows; I can't establish the total."*
+
+### 3. A human approved a fake identifier
+A specialist agent had 28 real records but could not match the one requested. A reformatted subject line and a re-routed recipient defeated its matching. Required to supply an identifier, it copied the **example values from the product's API documentation**. The approval screen showed a fully populated request, a human approved it, and the product returned nothing.
+**Change:** known placeholder values are now rejected before a request reaches approval, and identifiers should come from the source system rather than from the model. One lesson remained open: the new mismatch warning could also flag a correct answer.
+
+### 4. Phantom delegation
+The analyst received something that looked like a handoff, `delegate_work_to_coworker(...)`, but the agent framework had printed the function call as text. No specialist ever received the work.
+**Change:** the manager now has a single, typed delegation tool, and the worker it names must exist in the live registry of agents. If the follow-up fails, the analyst is told the analysis could not be completed.
+
+### 5. What does "yes" belong to?
+A specialist asked *"Shall I download?"* The analyst replied *"Yes."* The system began a fresh investigation instead. The pending download had lived only in the model's conversation context, and a new plan lost the connection.
+**Change:** a short reply now resumes the newest open plan for the same user and session, under a lock so that two simultaneous replies cannot dispatch the same step twice. The gateway, not the conversation, handles permission for the action.
+
+## What the cases have in common
+
+None of the five failures was primarily a wrong *inference*. In each case the information needed to answer correctly existed somewhere in the system, but it was lost or never connected at a handoff: execution state, a result total, a source identifier, a dispatch, a conversational reference. Human approval did not catch these failures, because the approver could only judge what reached the screen.
+
+That points to a design principle: an agent's claim should come with a **receipt**, evidence that an analyst or auditor can check.
+
+| When the agent says… | Look for… |
+|---|---|
+| "It ran." | the gateway's execution record |
+| "That's all of them." | the product's declared total and the query scope |
+| "That's the record." | an identifier issued by the source system |
+| "I handed it off." | the dispatch record and the worker's result |
+| "Yes" (from the analyst) | the open plan for this user and session |
+
+## Engineering lessons
+
+- **Fix the data, not the prompt.** One wrong answer needed four rounds of prompt corrections before the real fix: keeping the missing data upstream.
+- **Instructions conflict.** An audit found 14 contradictions among the agents' instructions; adding another instruction just gave the model another conflict to resolve.
+- **Replay recorded failures.** Replaying recorded sessions showed whether a fix actually held. Live testing alone sent us back and forth.
+- **A merged fix may not be live.** The orchestrator deployed automatically, but MCP servers needed a manual step, and stored agent instructions changed only after someone re-imported them. Whether a fix is running is itself something that needs a receipt.
+
+## My contribution
+
+- **Orchestration layer.** Designed and implemented how a request is planned, delegated to specialist agents and aggregated into a reply.
+- **Tool access through MCP.** Implemented improvements to how agents reach security products through the Model Context Protocol.
+- **Failure analysis and communication.** Documented these failure cases and presented them at DeepSec 2026 in Vienna. The fixes described above were made by the team I work in.
+
+<Callout title="DeepSec 2026, Vienna, 20 November 2026">
+  <p>“Damage Report: What Breaks When LLM Agents Run Your SOC.” The generalised research framing, <em>Diagnosing Information Loss in Multi-Agent AI Orchestration</em>, was also accepted to the Grace Hopper Celebration 2026 poster session. The event was later cancelled by its organisers.</p>
+</Callout>
+
+## Limitations
+
+- **Case studies, not statistics.** These are individual sessions from one organisation's system. They show that these failure modes occur and how they arise, not how often.
+- **Some fixes remain unverified.** Several changes shipped before they could be verified live, and one safeguard can raise false alarms.
+- **Confidentiality.** Session data and internals cannot be published, which limits independent verification. Reproducing these failure modes in an open, synthetic benchmark is an important next step.
+
+## Open questions
+
+- Can information loss across handoffs be **measured** systematically, for example as the fraction of decision-relevant facts that survive from tool output to final answer?
+- What should an **approval** cover? Approving one narrow, inspectable action interrupts the analyst more often than approving a whole scan. If one approval covers a scan, what must the audit log preserve?
+- How should an interface present **what was dropped**, not only what was concluded?
+- Which of these failure modes are specific to security operations, and which appear in any multi-agent system with tools?

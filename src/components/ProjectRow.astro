@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectThumb from './ProjectThumb.astro';
+import StatusTag from './StatusTag.astro';
+import { url } from '@/lib/url';
+interface Props { project: CollectionEntry<'projects'>; showImage?: boolean }
+const { project, showImage = true } = Astro.props;
+const d = project.data;
+const href = url(`/projects/${project.id}/`);
+---
+<article class="group relative grid gap-5 border-t border-rule py-8 md:grid-cols-[1fr_20rem] md:gap-10">
+  <div>
+    <p class="meta mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span>{d.period}</span>
+      {d.status === 'ongoing' && <StatusTag status="ongoing" />}
+      {d.recognition && <span class="text-muted">· {d.recognition}</span>}
+    </p>
+    <h3 class="font-serif text-[1.55rem] leading-tight text-ink group-hover:text-accent">
+      <a href={href} class="after:absolute after:inset-0">{d.short ?? d.title}</a>
+    </h3>
+    <p class="mt-3 max-w-[60ch] text-muted">{d.summary}</p>
+    {d.methods.length > 0 && <p class="mt-4 font-sans text-[0.85rem] text-faint">{d.methods.slice(0, 5).join(' · ')}</p>}
+  </div>
+  {showImage && (d.cover || d.thumb) && <ProjectThumb project={project} class="md:self-start" />}
+</article>

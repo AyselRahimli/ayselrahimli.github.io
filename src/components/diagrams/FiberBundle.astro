@@ -1,0 +1,33 @@
+---
+import Arrow from './Arrow.astro';
+const A = 'fb';
+const xs = [150, 230, 310, 390, 470];
+---
+<svg class="dg" viewBox="0 0 660 320" role="img" aria-labelledby="fb-title fb-desc">
+  <title id="fb-title">Principal bundle picture of horizontal gates</title>
+  <desc id="fb-desc">The total space G sits above the base homogeneous space G/K. Vertical fibres correspond to the stabiliser subgroup K, whose generators only change the phase of the reference state. Trainable updates are restricted to the horizontal subspace m, so each parameter moves the state across fibres along the base manifold. Redrawn from Figure 1 of the paper.</desc>
+  <Arrow id={A} />
+  <text class="tm" x="40" y="40">Total space G</text>
+  {
+    xs.map((x) => (
+      <>
+        <path class="ln-d" d={`M${x},60 C${x - 6},110 ${x + 6},160 ${x},205`} />
+        <circle cx={x} cy="232" r="3" fill="#57514a" />
+      </>
+    ))
+  }
+  <text class="ts" x="490" y="80">fibre K</text>
+  <text class="ts" x="490" y="95">vertical / gauge directions (k)</text>
+  <!-- horizontal path -->
+  <path class="ln-a" d="M130,150 C210,118 300,170 380,128 S480,120 520,138" marker-end={`url(#${A}-arr-a)`} />
+  <text class="ta" x="520" y="160">horizontal path</text>
+  <text class="ta" x="520" y="174">updates along m only</text>
+  <!-- projection -->
+  <line class="ln" x1="80" y1="70" x2="80" y2="220" marker-end={`url(#${A}-arr)`} />
+  <text class="tm" x="58" y="152">π</text>
+  <!-- base manifold -->
+  <path d="M110,238 C220,210 420,256 540,226" stroke="#102033" stroke-width="1.6" fill="none" />
+  <text class="tm" x="40" y="280">Base G/K</text>
+  <text class="ts" x="130" y="280">orbit of the reference state; for the free-fermion case SO(2N)/U(N), the pure fermionic Gaussian states</text>
+  <text class="ts" x="40" y="306">Reductive decomposition g = k ⊕ m with [k, m] ⊆ m. Generators in k act on the reference state only by a phase.</text>
+</svg>

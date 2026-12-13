@@ -1,0 +1,17 @@
+---
+import Base from '@/layouts/Base.astro';
+import { url } from '@/lib/url';
+---
+<Base title="Page not found" noindex>
+  <div class="wrap py-24 sm:py-32">
+    <p class="eyebrow">404</p>
+    <h1 class="mt-4 font-serif text-[2.6rem] leading-tight">This page does not exist.</h1>
+    <p class="mt-4 max-w-[50ch] text-muted">It may have moved when the site was reorganised. These are good places to start:</p>
+    <ul class="mt-8 flex flex-wrap gap-x-7 gap-y-3 font-sans">
+      <li><a class="link-arrow" href={url('/')}>Home</a></li>
+      <li><a class="link-arrow" href={url('/research/')}>Research</a></li>
+      <li><a class="link-arrow" href={url('/publications/')}>Publications</a></li>
+      <li><a class="link-arrow" href={url('/publications/')}>Publications</a></li>
+    </ul>
+  </div>
+</Base>

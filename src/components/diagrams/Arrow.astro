@@ -1,0 +1,13 @@
+---
+/** Shared <defs> for arrowheads. Include once per SVG. */
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<defs>
+  <marker id={`${id}-arr`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1 L9,5 L0,9 z" fill="#57514a"></path>
+  </marker>
+  <marker id={`${id}-arr-a`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,1 L9,5 L0,9 z" fill="#1c5fae"></path>
+  </marker>
+</defs>

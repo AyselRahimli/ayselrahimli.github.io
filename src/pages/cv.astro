@@ -1,0 +1,108 @@
+---
+import Base from '@/layouts/Base.astro';
+import { getCollection } from 'astro:content';
+import { getPublications, getTalks } from '@/lib/content';
+import { SITE, obfuscate } from '@/lib/site';
+import { fmtDate, url } from '@/lib/url';
+
+const exp = (await getCollection('experience')).sort((a, b) => b.data.start.localeCompare(a.data.start));
+const work = exp.filter((e) => e.data.kind !== 'education');
+const pubs = await getPublications();
+const talks = (await getTalks()).filter((t) => t.data.status === 'delivered');
+const awards = (await getCollection('awards')).sort((a, b) => b.data.year.localeCompare(a.data.year));
+const statusText = (s: string, t: string) =>
+  `${{ 'full-paper': 'Full paper', poster: 'Poster', 'student-paper': 'Proceedings paper' }[t] ?? t}, ${s}`;
+---
+<Base title="CV" description="Curriculum vitae of Aysel Rahimli.">
+  <div class="wrap-narrow pt-14 pb-6 sm:pt-20 print:pt-0">
+    <div class="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-6">
+      <div>
+        <h1 class="font-serif text-[2.4rem] leading-none">{SITE.name}</h1>
+        <p class="mt-2 font-sans text-[0.95rem] text-muted">{SITE.role} · {SITE.location}</p>
+        <p class="mt-1 font-sans text-[0.88rem] text-muted">
+          <a class="link" href={`mailto:${SITE.email}`} set:html={obfuscate(SITE.email)} /> ·
+          <a class="link" href={SITE.links.github}>github.com/AyselRahimli</a> ·
+          <a class="link" href={SITE.links.orcid}>ORCID</a>
+        </p>
+      </div>
+      <div class="font-sans text-sm print:hidden">
+        {SITE.cvPdf ? <a class="link-arrow" href={url(SITE.cvPdf)}>Download PDF</a> : <span class="text-faint">Print this page to save as PDF</span>}
+      </div>
+    </div>
+
+    <div class="cv font-sans text-[0.95rem] leading-relaxed">
+      <section>
+        <h2>Research interests</h2>
+        <p>Trustworthy AI · reliability of LLM agents and multi-agent orchestration · geometric and quantum machine learning · spatio-temporal graph learning · human-robot collaboration</p>
+      </section>
+
+      <section>
+        <h2>Education</h2>
+        <div class="row"><div><strong>Baku Higher Oil School</strong>, B.Eng. Process Automation Engineering</div><span>2022 – 2027 (expected)</span></div>
+        <div class="row"><div><strong>COMSATS</strong>, Junior AI and Applications Bootcamp (10 weeks, Certificate of Qualification)</div><span>Oct – Dec 2023</span></div>
+      </section>
+
+      <section>
+        <h2>Publications and accepted presentations</h2>
+        <ol class="list-decimal space-y-2 pl-5">
+          {pubs.map((p) => (
+            <li>
+              {p.data.authors.length > 0 && <span>{p.data.authors.join(', ')}. </span>}
+              “{p.data.title}.” <em>{p.data.venueShort ?? p.data.venue}</em>{p.data.location ? `, ${p.data.location}` : ''}, {p.data.year}.
+              <span class="text-muted"> {statusText(p.data.status, p.data.type)}{p.id === 'ghc-2026-info-loss' ? ' (event cancelled)' : ''}.</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+        {work.map((e) => (
+          <div class="mb-4">
+            <div class="row"><div><strong>{e.data.org}</strong>, {e.data.role}</div><span>{fmtDate(e.data.start)} – {e.data.end ? fmtDate(e.data.end) : 'present'}</span></div>
+            <p class="text-muted">{e.data.summary}</p>
+          </div>
+        ))}
+      </section>
+
+      <section>
+        <h2>Talks and panels</h2>
+        {talks.map((t) => (
+          <div class="row"><div><strong>{t.data.event}</strong>, {t.data.location}. {t.data.title.startsWith('Talk on') ? t.data.title : `“${t.data.title}”`}</div><span>{fmtDate(t.data.date)}</span></div>
+        ))}
+      </section>
+
+      <section>
+        <h2>Honours, grants and fellowships</h2>
+        {awards.map((a) => (
+          <div class="row"><div><strong>{a.data.title}</strong>, {a.data.org}{a.data.amount ? ` (${a.data.amount}${a.data.scope === 'team' ? ', team' : ''})` : ''}</div><span>{a.data.year}</span></div>
+        ))}
+      </section>
+
+      <section>
+        <h2>Technical skills</h2>
+        <p><strong>Machine learning:</strong> PyTorch, TensorFlow/Keras, Hugging Face Transformers, PyTorch Geometric, PennyLane, scikit-learn, OpenCV</p>
+        <p><strong>LLM systems:</strong> agent orchestration, Model Context Protocol, retrieval and vector databases (Chroma), fine-tuning and LoRA</p>
+        <p><strong>Engineering:</strong> Python, SQL, Git, Docker, Apache Airflow, PostgreSQL, MongoDB, Streamlit</p>
+        <p><strong>Certifications:</strong> CompTIA SecAI+ (2026); Oracle Cloud Infrastructure 2025 Certified Data Science Professional; OCI 2025 AI Foundations Associate</p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .cv section { margin-top: 2.25rem; }
+  .cv h2 {
+    font-family: var(--font-sans); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--color-accent); margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-rule); padding-bottom: 0.35rem;
+  }
+  .cv .row { display: flex; justify-content: space-between; gap: 1.5rem; margin-bottom: 0.35rem; }
+  .cv .row > span { flex-shrink: 0; color: var(--color-faint); font-size: 0.85rem; white-space: nowrap; }
+  @media (max-width: 520px) { .cv .row { flex-direction: column; gap: 0; } }
+  @media print {
+    :global(header), :global(footer), :global(a[href="#main"]) { display: none !important; }
+    :global(body) { background: #fff; font-size: 10pt; }
+    .cv section { margin-top: 1.1rem; break-inside: avoid-page; }
+  }
+</style>

@@ -1,0 +1,10 @@
+---
+import { url } from '@/lib/url';
+interface Props { title: string; id?: string; href?: string; linkLabel?: string; level?: 2 | 3 }
+const { title, id, href, linkLabel = 'View all', level = 2 } = Astro.props;
+const Tag = `h${level}` as 'h2' | 'h3';
+---
+<div class="mb-8 flex items-baseline justify-between gap-6 border-t border-ink pt-4">
+  <Tag id={id} class="font-serif text-[1.6rem] leading-tight sm:text-[1.85rem]">{title}</Tag>
+  {href && <a class="link-arrow shrink-0" href={url(href)}>{linkLabel}<span aria-hidden="true">→</span></a>}
+</div>

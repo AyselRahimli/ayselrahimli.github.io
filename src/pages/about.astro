@@ -1,0 +1,56 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import { getCollection } from 'astro:content';
+import { fmtDate, url } from '@/lib/url';
+import { Image } from 'astro:assets';
+import portrait from '@/assets/photos/portrait.jpg';
+
+const exp = (await getCollection('experience')).filter((e) => e.data.kind !== 'education').sort((a, b) => b.data.start.localeCompare(a.data.start));
+---
+<Base title="About" description="Biography of Aysel Rahimli, AI researcher and engineer from Azerbaijan." ogType="profile">
+  <PageHeader eyebrow="About" title="From control systems to intelligent systems" />
+
+  <div class="wrap grid gap-14 lg:grid-cols-[1fr_20rem] lg:gap-20">
+    <div class="prose-research max-w-[44rem]">
+      <p>
+        I am an AI researcher and engineer from Azerbaijan, in the final year of a B.Eng. in Process Automation Engineering at
+        Baku Higher Oil School. Control engineering taught me to treat a model as one part of a larger system, and to ask how that
+        system behaves when something goes wrong.
+      </p>
+      <p>
+        I learned machine learning largely by implementing it, from <a href={url('/projects/liver-segmentation/')}>segmentation networks</a>
+        to a <a href={url('/projects/llm-from-scratch/')}>GPT-style language model</a>. At SOCAR Tech I design how LLM agents coordinate in
+        security workflows, which led to my central question: <a href={url('/projects/multi-agent-orchestration/')}>where does information
+        get lost when AI systems collaborate?</a> A collaboration with the University of Helsinki produced a
+        <a href={url('/projects/geometric-qml/')}>paper on symmetry-preserving quantum machine learning</a>, accepted at IEEE QAI 2026.
+      </p>
+      <p>
+        As an ITU &amp; Huawei Generation Connect fellow I founded <a href={url('/projects/accesspath/')}>AccessPath</a>, a digital-inclusion
+        initiative. Next, I want to pursue graduate research on intelligent systems people can understand, trust and rely on.
+      </p>
+    </div>
+
+    <aside aria-labelledby="exp" class="font-sans">
+      <Image src={portrait} alt="Portrait of Aysel Rahimli." widths={[320, 380]} sizes="20rem" class="mb-10 aspect-[4/5] w-full rounded-xl border border-rule object-cover object-top" />
+      <h2 id="exp" class="border-t border-ink pt-4 font-serif text-[1.45rem]">Experience</h2>
+      <ol class="mt-4 space-y-6">
+        {
+          exp.map((e) => (
+            <li>
+              <p class="text-[0.8rem] text-faint">{fmtDate(e.data.start)} – {e.data.end ? fmtDate(e.data.end) : 'present'}</p>
+              <p class="mt-0.5 font-medium leading-snug">{e.data.org}</p>
+              <p class="text-[0.9rem] leading-snug text-muted">{e.data.role}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <h2 class="mt-12 border-t border-ink pt-4 font-serif text-[1.45rem]">Education</h2>
+      <ul class="mt-4 space-y-4 text-[0.92rem]">
+        <li><p class="font-medium">Baku Higher Oil School</p><p class="text-muted">B.Eng., Process Automation Engineering, expected 2027</p></li>
+        <li><p class="font-medium">COMSATS</p><p class="text-muted">Junior AI and Applications Bootcamp, 10 weeks, 2023</p></li>
+      </ul>
+      <p class="mt-8"><a class="link-arrow" href={url('/cv/')}>Full CV<span aria-hidden="true">→</span></a></p>
+    </aside>
+  </div>
+</Base>

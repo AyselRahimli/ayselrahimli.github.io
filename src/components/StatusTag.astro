@@ -1,0 +1,24 @@
+---
+/** Text tag that makes the status of a piece of work explicit. */
+interface Props { status: string }
+const LABELS: Record<string, [string, boolean]> = {
+  accepted: ['Accepted', true],
+  published: ['Published', false],
+  presented: ['Presented', false],
+  'under-review': ['Under review', false],
+  'in-preparation': ['In preparation', false],
+  ongoing: ['Ongoing', true],
+  completed: ['Completed', false],
+  archived: ['Archived', false],
+  delivered: ['Delivered', false],
+  scheduled: ['Upcoming', true],
+  'full-paper': ['Full paper', false],
+  'short-paper': ['Short paper', false],
+  poster: ['Poster', false],
+  'journal-article': ['Journal article', false],
+  'student-paper': ['Proceedings paper', false],
+  preprint: ['Preprint', false],
+};
+const [label, accent] = LABELS[Astro.props.status] ?? [Astro.props.status, false];
+---
+<span class:list={['tag', accent && 'tag-accent']}>{label}</span>

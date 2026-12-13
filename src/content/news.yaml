@@ -1,0 +1,62 @@
+# Reverse-chronological is applied automatically. Dates: YYYY-MM or YYYY-MM-DD.
+# Use only dates you can evidence; a bare year (e.g. '2026') is fine when the month is unknown.
+# Write in the past tense only for things that have happened. Future events: say "will".
+
+- id: qai-accept
+  date: '2026-10'
+  text: 'Paper on symmetry-preserving geometric quantum machine learning accepted as a full paper at IEEE QAI 2026 (Nottingham, 13–16 Dec 2026).'
+  href: '/projects/geometric-qml/'
+
+- id: qai-session
+  date: '2026-12-15'
+  text: 'IEEE QAI 2026 paper scheduled in Special Session 4, Quantum AI for Drug Discovery and Computational Chemistry, Nottingham.'
+  href: '/publications/#qai-2026-sp-hqnn'
+
+- id: deepsec
+  date: '2026-11-20'
+  text: 'Spoke at DeepSec 2026 in Vienna: “Damage Report: What Breaks When LLM Agents Run Your SOC”.'
+  href: '/talks/'
+
+- id: ghc
+  date: '2026-09'
+  text: 'Poster “Diagnosing Information Loss in Multi-Agent AI Orchestration” accepted to the Grace Hopper Celebration 2026 poster session. The event was later cancelled by its organisers.'
+  href: '/projects/multi-agent-orchestration/'
+
+- id: kaist
+  date: '2026'
+  text: 'Poster “Safe and Efficient Human–Robot Collaboration via Intention Estimation and Adaptive Impedance Control” accepted at the 2026 Nature Conference on Autonomous Robotics (Nature × KAIST).'
+  href: '/publications/'
+
+- id: socar
+  date: '2026-05'
+  text: 'Joined SOCAR Tech’s Security Research & Engineering team to work on LLM agents and multi-agent orchestration.'
+
+- id: girls-ict
+  date: '2026-04-23'
+  text: "Spoke on the panel “AI for Development: Girls Shaping the Digital Future” at ITU's Girls in ICT Day celebration in Tirana, Albania."
+  href: '/talks/'
+
+- id: genconnect
+  date: '2025'
+  text: 'Selected as an ITU & Huawei Generation Connect Young Leadership Programme fellow for the AccessPath project, from over 6,800 applications in 156 countries.'
+  href: '/impact/'
+
+- id: teknofest
+  date: '2025-09'
+  text: 'Navetra won 3rd place (Bronze Medal) in the TEKNOFEST 2025 Smart Transportation Competition in Istanbul, university level.'
+  href: '/projects/navetra/'
+
+- id: jacafa
+  date: '2025-11'
+  text: 'Awarded a JACAFA Foundation and Nippon Foundation scholarship for 2025–2027.'
+  href: '/impact/'
+
+- id: wit-finalist
+  date: '2026'
+  text: 'Named a finalist for the WOMEN IN TECH® Aspiring Teen Award, Caucasus & Central Asia.'
+  href: 'https://lnkd.in/p/d-QX94a2'
+
+- id: mlsa
+  date: '2025-01-31'
+  text: 'Selected for the Microsoft Learn Student Ambassadors programme (AZERTAC).'
+  href: 'https://azertag.az/en/xeber/bhos_student_selected_as_azerbaijani_student_representative_for_microsoft-3398707'

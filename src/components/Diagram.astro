@@ -1,0 +1,13 @@
+---
+/** Frame for inline SVG diagrams. Wide diagrams scroll inside the frame on small screens. */
+interface Props { caption: string; label: string; minWidth?: number }
+const { caption, label, minWidth = 640 } = Astro.props;
+---
+<figure class="not-prose my-10">
+  <div class="overflow-x-auto rounded-xl border border-rule bg-white/60 p-4 sm:p-6" role="group" aria-label={label} tabindex="0">
+    <div style={`min-width:${minWidth}px`}>
+      <slot />
+    </div>
+  </div>
+  <figcaption class="mt-3 font-sans text-sm leading-snug text-faint">{caption}</figcaption>
+</figure>

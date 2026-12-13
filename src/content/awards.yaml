@@ -1,0 +1,159 @@
+# category: fellowship | scholarship | competition | team-grant | startup-investment | entrepreneurship | recognition
+# scope:    individual | team
+# Amounts are listed per item only. Do NOT sum personal, team and startup funding into a single figure.
+
+- id: generation-connect
+  title: 'Generation Connect Young Leadership Programme Fellow'
+  org: 'ITU & Huawei'
+  year: '2025'
+  category: fellowship
+  scope: individual
+  amount: 'US$5,000 project grant'
+  description: 'Selected for the 2025–2026 cohort from over 6,800 applications from 156 countries, for the digital development project AccessPath: Digital Access for Everyone.'
+  featured: true
+
+- id: teknofest-bronze
+  title: 'TEKNOFEST 2025 Smart Transportation Competition: 3rd place (Bronze Medal)'
+  org: 'TEKNOFEST, Istanbul'
+  year: '2025'
+  category: competition
+  scope: team
+  amount: '60,000 TL team prize'
+  description: 'University-level category, 17–21 September 2025, as a team of four, for Navetra: city-scale traffic forecasting with spatio-temporal graph learning.'
+  href: '/projects/navetra/'
+  featured: true
+
+- id: teknofest-financial
+  title: 'TEKNOFEST 2025: Best Financial Idea'
+  org: 'TEKNOFEST'
+  year: '2025'
+  category: competition
+  scope: team
+  description: 'Recognition for the financial model of a TEKNOFEST 2025 project.'
+
+- id: jacafa
+  title: 'JACAFA Scholar'
+  org: 'JACAFA Foundation and The Nippon Foundation (Japan)'
+  year: '2025'
+  category: scholarship
+  scope: individual
+  description: 'Scholarship supporting university studies for 2025–2027, in recognition of academic excellence and commitment to the human-resource development of Azerbaijan. One of five students selected nationally.'
+  featured: true
+
+- id: kobia
+  title: 'KOBIA Grant'
+  org: 'KOBIA (Azerbaijan Small and Medium Business Development Agency)'
+  year: '2025'
+  category: team-grant
+  scope: team
+  amount: '€10,000 grant'
+  description: 'Grant for an AI-optimised solar-panel project.'
+  href: '/projects/renewable-energy/'
+
+- id: luminex
+  title: '“Bizdən Biznesə” (From Us to Business) startup programme: 2nd place'
+  org: 'AccessBank, with KOBIA'
+  year: '2026'
+  category: startup-investment
+  scope: team
+  amount: '20,000 AZN investment'
+  description: 'Investment secured for the startup Luminex Solutions (solar-panel glass technology), team of five.'
+  href: 'https://lnkd.in/p/dpnczKZ9'
+
+- id: elachi
+  title: '“Elachi” Merit Scholarship'
+  org: 'PASHA Holding'
+  year: '2024'
+  category: scholarship
+  scope: individual
+  description: 'Merit-based scholarship.'
+
+- id: brand-student
+  title: 'Brand Student'
+  org: 'AzEdu.az'
+  year: '2025'
+  category: recognition
+  scope: individual
+  description: 'One of ten students selected nationally.'
+
+- id: harvard-aspire
+  title: 'Aspire Leadership Program Scholar'
+  org: 'Aspire Institute (founded at Harvard)'
+  year: '2024'
+  category: scholarship
+  scope: individual
+  description: 'Selected for the Aspire Leaders Program.'
+
+- id: microsoft-ambassador
+  title: 'Microsoft Learn Student Ambassador'
+  org: 'Microsoft'
+  year: '2025'
+  category: recognition
+  scope: individual
+  description: 'Selected for the Microsoft Learn Student Ambassadors programme (reported by AZERTAC, 31 Jan 2025).'
+  href: 'https://azertag.az/en/xeber/bhos_student_selected_as_azerbaijani_student_representative_for_microsoft-3398707'
+
+- id: microsoft-startup-hub
+  title: 'Microsoft Startup Hub: winner'
+  org: 'Microsoft'
+  year: '2025'
+  category: entrepreneurship
+  scope: team
+  description: 'Startup Hub selection.'
+
+- id: intel-ambassador
+  title: 'Intel Student Ambassador'
+  org: 'Intel'
+  year: '2024'
+  category: recognition
+  scope: individual
+  description: 'Student ambassador role.'
+
+- id: iwise
+  title: 'iWISE 2025, World Innovative Student Exhibition (national finals): Silver Medal'
+  org: 'iWISE'
+  year: '2025'
+  category: competition
+  scope: team
+  description: 'Silver medal in the STEM category.'
+
+- id: greentech
+  title: 'GreenTech Karabakh Hackathon: 2nd Place'
+  org: 'GreenTech Karabakh'
+  year: '2025'
+  category: competition
+  scope: team
+  description: 'Second place.'
+
+- id: abb-fintech
+  title: 'ABB Fintech Startup Competition: 3rd Place'
+  org: 'ABB (Bank ABB)'
+  year: '2025'
+  category: entrepreneurship
+  scope: team
+  description: 'Third place.'
+
+- id: saf
+  title: 'Green STEAM Festival Azerbaijan (SAF24): Bronze Medal'
+  org: 'STEAM Azerbaijan'
+  year: '2024'
+  category: competition
+  scope: team
+  description: 'Bronze medal, October 2024.'
+
+- id: gist-innovates
+  title: 'GIST INNOVATES South Caucasus 2025 Entrepreneurship Program'
+  org: 'GIST (Global Innovation through Science and Technology) and VentureWell'
+  year: '2025'
+  category: entrepreneurship
+  scope: team
+  description: 'Completed the programme in Tbilisi with the team Agrowise (Azerbaijan), which also presented at the Aqrar Biznes Festivalı 2025.'
+
+- id: wit-aspiring-teen
+  title: 'Aspiring Teen Award: finalist (Caucasus & Central Asia)'
+  org: 'WOMEN IN TECH® Global'
+  year: '2026'
+  category: recognition
+  scope: individual
+  description: 'Named a regional finalist; finalist, not winner.'
+  href: 'https://lnkd.in/p/d-QX94a2'

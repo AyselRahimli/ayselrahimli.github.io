@@ -1,0 +1,28 @@
+---
+import { SITE, obfuscate } from '@/lib/site';
+import { url } from '@/lib/url';
+const year = new Date().getFullYear();
+---
+<footer class="mt-24 bg-ink text-paper">
+  <div class="wrap grid gap-10 py-16 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+    <div>
+      <p class="font-sans text-[0.9rem] font-medium text-[#9cc3f0]">Contact</p>
+      <p class="mt-4 max-w-[20ch] font-serif text-[clamp(2rem,1.4rem+2vw,2.9rem)] leading-[1.08]">Let's talk about reliable intelligent systems.</p>
+      <a class="mt-6 inline-block font-sans text-[1.05rem] text-paper underline decoration-[#7d90a8] underline-offset-[0.3em] hover:decoration-paper" href={`mailto:${SITE.email}`} set:html={obfuscate(SITE.email)} />
+    </div>
+    <ul class="grid grid-cols-2 gap-x-8 gap-y-3 font-sans text-[0.95rem] text-[#d2deeb] sm:grid-cols-3">
+      <li><a class="hover:text-paper" href={url('/research/')}>Research</a></li>
+      <li><a class="hover:text-paper" href={url('/impact/')}>Impact</a></li>
+      <li><a class="hover:text-paper" href={url('/publications/')}>Publications</a></li>
+      <li><a class="hover:text-paper" href={url('/talks/')}>Talks</a></li>
+      <li><a class="hover:text-paper" href={url('/cv/')}>CV</a></li>
+      <li><a class="hover:text-paper" href={SITE.links.github} rel="me">GitHub</a></li>
+      <li><a class="hover:text-paper" href={SITE.links.linkedin} rel="me">LinkedIn</a></li>
+      <li><a class="hover:text-paper" href={SITE.links.orcid} rel="me">ORCID</a></li>
+    </ul>
+  </div>
+  <div class="wrap flex flex-col gap-2 border-t border-white/10 py-6 font-sans text-xs text-[#a9b8cc] sm:flex-row sm:justify-between">
+    <p>© {year} {SITE.name} · {SITE.location}</p>
+    <p>Independent personal site, not affiliated with any institution named on it. No tracking or cookies.</p>
+  </div>
+</footer>

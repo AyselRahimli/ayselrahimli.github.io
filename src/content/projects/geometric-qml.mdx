@@ -1,0 +1,111 @@
+---
+title: 'Symmetry-Preserving Geometric Quantum Machine Learning'
+short: 'Geometric quantum machine learning with horizontal gates'
+summary: 'A quantum neural network whose trainable directions are restricted by the geometry of a homogeneous space. Under stated assumptions its gradients shrink only polynomially, and in simulation it degrades less under noise on a molecular property task.'
+period: '2026'
+status: accepted
+caseStudy: true
+thumb: circuit
+featured: true
+order: 2
+recognition: 'IEEE QAI 2026, accepted full paper'
+role: 'Co-author: contributed to the theoretical formulation and ran the numerical experiments'
+context: 'Collaboration with Olaf Yunus Laitinen Imanov (University of Helsinki)'
+themes: ['structure']
+methods: ['Geometric QML', 'Lie algebras', 'Barren plateaus', 'PennyLane + JAX', 'Noise analysis']
+collaborators: ['Olaf Yunus Laitinen Imanov, University of Helsinki (first author)']
+links:
+  - { label: 'Publication entry', href: '/publications/#qai-2026-sp-hqnn' }
+  - { label: 'IEEE QAI 2026 programme', href: 'https://attend.ieee.org/qai-2026/' }
+---
+
+import Diagram from '@/components/Diagram.astro';
+import Callout from '@/components/Callout.astro';
+import FiberBundle from '@/components/diagrams/FiberBundle.astro';
+import BrickwallCircuit from '@/components/diagrams/BrickwallCircuit.astro';
+
+<Callout title="Status">
+  <p>Accepted as a full paper at the 2026 IEEE International Conference on Quantum Artificial Intelligence (QAI), Nottingham, UK, and scheduled for Special Session 4 (Quantum AI for Drug Discovery and Computational Chemistry) on 15 December 2026. Proceedings and DOI have not yet been issued. Everything on this page is taken from the camera-ready paper.</p>
+</Callout>
+
+## Overview
+
+Parameterised quantum circuits are hard to train: as the number of qubits grows, gradients typically vanish exponentially, a problem known as the *barren plateau*. One remedy borrowed from geometric deep learning is to build symmetry into the model. Equivariant quantum neural networks (EQNNs) constrain every layer to commute with a symmetry group, which shrinks the space the circuit can explore and keeps gradients informative.
+
+Strict equivariance has costs. It can remove expressivity needed for molecules whose real structure breaks the symmetry, and strictly equivariant operators often need deep circuits that accumulate errors on today's noisy hardware. This paper studies an intermediate design.
+
+## Research question
+
+**Can we keep the trainability benefits of symmetry without imposing full equivariance, by constraining *which directions* the model is allowed to move in rather than which operations it may use?**
+
+## Idea: move only along horizontal directions
+
+Given a reference state, some generators change it only by a global phase. They move the parameters without moving the state. Geometrically, the Lie algebra splits as **g = k ⊕ m**, where k (the stabiliser algebra) spans *vertical* or gauge directions and its complement m spans *horizontal* directions. The proposed model, **SP-HQNN** (symmetry-preserving horizontal quantum neural network), uses only generators in m, so every trainable parameter moves the state along the base manifold G/K.
+
+<Diagram label="Fibre bundle picture" caption="Principal-bundle view of horizontal gates. Vertical directions (fibres K) leave the reference state unchanged up to phase; SP-HQNN restricts updates to the horizontal space m. Redrawn from Fig. 1 of the paper.">
+  <FiberBundle />
+</Diagram>
+
+## Methodology
+
+**Free-fermion instantiation.** Qubits are mapped to fermionic modes with the Jordan–Wigner transformation. Number-conserving terms span k = u(N), which stabilises the vacuum; the *pairing* terms span the horizontal complement. The base space is SO(2N)/U(N), the manifold of pure fermionic Gaussian states. The trainable nearest-neighbour generators are ½(XX − YY) and ½(XY + YX).
+
+**Molecular symmetry.** Point-group operations of a molecule (for example C₂ᵥ for water or D₆ₕ for benzene) permute equivalent atoms and act *inside* K. Because [k, m] ⊆ m, they map horizontal generators to horizontal generators, and averaging over the group yields symmetric horizontal generators. For low-symmetry molecules, which are common in QM9, the constraint reduces to the unconstrained horizontal ansatz.
+
+**Invariant input encoding.** Atoms are ordered by a key built only from atomic numbers, bond counts and distances to the centroid, then encoded with Gaussian rotations. The features are invariant to rotations and translations, and the prediction is permutation-invariant up to ties.
+
+<Diagram label="SP-HQNN circuit" caption="SP-HQNN circuit, four of the twelve qubits shown. A Gaussian feature embedding is followed by brick-wall layers of horizontal two-qubit gates. Redrawn from Fig. 2 of the paper." minWidth={560}>
+  <BrickwallCircuit />
+</Diagram>
+
+### Theoretical results
+
+- **Dynamical Lie algebra.** For nearest-neighbour horizontal generators on an open chain, the dynamical Lie algebra is isomorphic to su(N), so its dimension is **N² − 1** rather than exponential in N. This was checked by explicit commutator closure for 3 ≤ N ≤ 6.
+- **No exponential barren plateau.** Under stated assumptions (approximate 2-design over the dynamical Lie group, Fock-state input, averaged-Z readout), the loss variance is bounded below by a term of order **1/N²**.
+- **Noise.** For mixed-unitary noise such as depolarising channels, a first-order bound shows that noise-induced gradient error grows **linearly with circuit depth**. Error operators that commute with the relevant generators do not contribute, so shallow horizontal circuits accumulate less gradient error.
+
+## Experimental setup
+
+| Parameter | Value |
+|---|---|
+| Task | Regression of isotropic polarizability α (standardised) |
+| Data | 5,000 molecules from QM9 (up to 9 heavy atoms), 80/20 split |
+| Simulation | 12 qubits (6 sites × 2), PennyLane with JAX density-matrix simulation, and Qiskit |
+| Training | Adam, learning rate 0.01 with cosine decay, 70 epochs, parameter-shift gradients |
+| Noise | Depolarising and amplitude damping after every layer, rate p ∈ [0, 0.20] |
+| Baselines | Hardware-efficient parameterised circuit (PQC); strictly equivariant QNN (EQNN) |
+| Runs | 45 runs, up to three seeds per configuration, about 9 hours of total wall-clock time on NVIDIA H100 and DGX-A100 GPUs |
+
+## Results
+
+| Model | Parameters | Depth | Test MSE (clean) | Test MSE (p = 0.1) |
+|---|---:|---:|---:|---:|
+| Standard PQC | 120 | 45 | 0.082 | 0.258 |
+| Strict EQNN | 34 | 112 | 0.045 | 0.152 |
+| **SP-HQNN** | 42 | 32 | **0.032** | **0.053** |
+
+<p class="text-sm text-faint">Table II of the paper. MSE in standardised units.</p>
+
+- **Gradient scaling.** The standard PQC's gradient variance decays exponentially with qubit count, while SP-HQNN's decays slowly, consistent with the theory.
+- **Noise.** The standard PQC degrades rapidly with depolarising noise. The strict EQNN performs well without noise but degrades as noise rises, consistent with its greater depth. SP-HQNN reaches a test MSE of 0.089 at p = 0.20.
+- **Convergence.** SP-HQNN converges faster and to a lower training loss, consistent with removing gauge directions that do not change the state.
+
+## Limitations and caveats
+
+These caveats come from the paper itself, and they are as much a part of the contribution as the results.
+
+- **No quantum advantage claimed.** The free-fermion (matchgate) instantiation is efficiently classically simulable. It is a *controlled testbed* for studying horizontal constraints. Non-Gaussian generators are required before any advantage could be claimed.
+- **Confounded comparison.** The models differ in parameter count (120 vs 34 vs 42) and depth (45 vs 112 vs 32). Because the noise bound grows with depth, part of SP-HQNN's robustness may come from being shallower. An equal-depth, equal-parameter ablation is needed.
+- **Statistical power.** With at most three seeds per group, even complete separation gives a Mann–Whitney p-value of 0.10. The results are indicative, not statistically significant.
+- **Amplitude damping** is not mixed-unitary, so the noise bound does not cover it; results for that channel are empirical only.
+
+## What I learned
+
+Working on this paper taught me to separate what a construction *guarantees* from what an experiment *suggests*, and to state that boundary explicitly. The most useful skill was not the Lie algebra but the discipline of asking which alternative explanation (here, circuit depth) could produce the same plot.
+
+## Future directions
+
+- Equal-depth, equal-parameter ablations with more seeds, to isolate the effect of the horizontal constraint.
+- Non-Gaussian horizontal generators, moving beyond classically simulable circuits.
+- Hardware experiments, where nearest-neighbour generators map directly onto linear superconducting layouts.
+- Connecting horizontal constraints to classical geometric deep learning: when is restricting *directions of change* a better inductive bias than restricting *operations*?

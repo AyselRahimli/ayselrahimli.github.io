@@ -1,0 +1,45 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import PublicationItem from '@/components/PublicationItem.astro';
+import { getPublications } from '@/lib/content';
+import { SITE } from '@/lib/site';
+
+const pubs = await getPublications();
+const groups = [
+  { id: 'papers', title: 'Peer-reviewed conference papers', items: pubs.filter((p) => ['full-paper', 'short-paper', 'journal-article'].includes(p.data.type)) },
+  { id: 'posters', title: 'Accepted posters', items: pubs.filter((p) => p.data.type === 'poster') },
+  { id: 'proceedings', title: 'Conference proceedings', items: pubs.filter((p) => ['student-paper', 'preprint'].includes(p.data.type)) },
+].filter((g) => g.items.length);
+
+const jsonLd = pubs
+  .filter((p) => p.data.verified && p.data.authors.length)
+  .map((p) => ({
+    '@context': 'https://schema.org',
+    '@type': 'ScholarlyArticle',
+    headline: p.data.title,
+    author: p.data.authors.map((name) => ({ '@type': 'Person', name })),
+    datePublished: String(p.data.year),
+    isPartOf: { '@type': 'Event', name: p.data.venue },
+    ...(p.data.doi ? { sameAs: `https://doi.org/${p.data.doi}` } : {}),
+  }));
+---
+<Base title="Publications" description="Papers, accepted posters and conference proceedings by Aysel Rahimli." jsonLd={jsonLd}>
+  <PageHeader
+    eyebrow="Publications"
+    title="Publications"
+    lede="Each entry shows its type and exact status."
+  >
+    <p class="mt-6 font-sans text-sm text-muted">
+      ORCID: <a class="link" href={SITE.links.orcid}>{SITE.links.orcid.replace('https://orcid.org/', '')}</a>
+    </p>
+  </PageHeader>
+  {
+    groups.map((g) => (
+      <section class="wrap pb-12" aria-labelledby={g.id}>
+        <div class="border-t border-ink pt-4"><h2 id={g.id} class="font-serif text-[1.6rem]">{g.title}</h2></div>
+        <div class="divide-y divide-rule">{g.items.map((p) => <PublicationItem pub={p} />)}</div>
+      </section>
+    ))
+  }
+</Base>

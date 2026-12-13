@@ -1,0 +1,109 @@
+# Publications, posters and proceedings.
+# status:  accepted | published | presented | under-review | in-preparation
+# type:    full-paper | short-paper | poster | journal-article | student-paper | preprint
+# Never mark a poster as a full paper; never mark "presented" unless it was delivered.
+# `verified: true` only once metadata is checked against an official source (see docs/content-verification.md).
+
+- id: qai-2026-sp-hqnn
+  title: 'Symmetry-Preserving Geometric Quantum Machine Learning via Horizontal Gates on Homogeneous Spaces for Noise-Robust Molecular Property Prediction'
+  authors: ['Olaf Yunus Laitinen Imanov', 'Aysel Rahimli']
+  venue: 'IEEE International Conference on Quantum Artificial Intelligence (IEEE QAI 2026), Papers Track'
+  venueShort: 'IEEE QAI 2026'
+  location: 'Nottingham, United Kingdom'
+  year: 2026
+  type: full-paper
+  status: accepted
+  statusNote: 'Accepted full paper; conference 13–16 December 2026. Proceedings DOI not yet issued.'
+  abstract: >-
+    Equivariant quantum neural networks mitigate barren plateaus by embedding data symmetries into the
+    variational ansatz, but strict equivariance can limit expressivity and often requires deep circuits
+    that are fragile on noisy hardware. The paper studies a symmetry-aware alternative, SP-HQNN, which
+    restricts trainable generators to the horizontal complement of a reductive decomposition associated
+    with a homogeneous space. For a free-fermion instantiation on a Jordan–Wigner chain, the dynamical
+    Lie algebra has dimension N²−1, giving a loss-variance lower bound of order 1/N², and a first-order
+    bound on noise-induced gradient error is derived. On isotropic polarizability prediction for a QM9
+    subset with 12 simulated qubits, SP-HQNN shows slower gradient-variance decay and lower error under
+    depolarizing noise than a standard parameterized circuit and a strictly equivariant baseline. Because
+    the instantiation is classically simulable, it is positioned as a controlled testbed, not a source
+    of quantum advantage.
+  project: geometric-qml
+  selected: true
+  verified: false
+  bibtex: |-
+    @inproceedings{imanov2026sphqnn,
+      title     = {Symmetry-Preserving Geometric Quantum Machine Learning via Horizontal Gates on Homogeneous Spaces for Noise-Robust Molecular Property Prediction},
+      author    = {Imanov, Olaf Yunus Laitinen and Rahimli, Aysel},
+      booktitle = {IEEE International Conference on Quantum Artificial Intelligence (QAI)},
+      address   = {Nottingham, United Kingdom},
+      year      = {2026},
+      note      = {Accepted}
+    }
+
+- id: ghc-2026-info-loss
+  title: 'Diagnosing Information Loss in Multi-Agent AI Orchestration'
+  authors: []  # author list not stated in CV — confirm
+  venue: 'Grace Hopper Celebration 2026 (GHC 26), Poster Session'
+  venueShort: 'GHC 2026'
+  location: 'Anaheim, CA, United States'
+  year: 2026
+  type: poster
+  status: accepted
+  statusNote: 'Accepted to the poster session. Not presented: the session was cancelled.'
+  project: multi-agent-orchestration
+  selected: true
+  verified: false
+
+- id: kaist-2026-hrc
+  title: 'Safe and Efficient Human–Robot Collaboration via Intention Estimation and Adaptive Impedance Control'
+  authors: ['Olaf Yunus Laitinen Imanov', 'Aysel Rahimli', 'Isgandar Jafarli']
+  venue: '2026 Nature Conference: Autonomous Robotics (Nature × KAIST)'
+  venueShort: 'Nature × KAIST 2026'
+  location: 'Daejeon, South Korea'
+  year: 2026
+  type: poster
+  status: accepted
+  statusNote: 'Accepted poster, 13–15 October 2026. Presenting author: Isgandar Jafarli.'
+  abstract: >-
+    An integrated framework coupling real-time human intention estimation with adaptive impedance control
+    (stiffness 50–800 N/m) and a socially aware path planner with velocity- and gaze-dependent comfort zones
+    (0.45–1.20 m) on a 7-DoF collaborative manipulator at 1 kHz. In a user study (24 participants, 120 trials)
+    against a monitored-stop baseline, peak contact force fell by 72.4% (45.2 N to 12.5 N), unnecessary
+    protective stops by 64.0% and task time by 28.5%, while perceived safety rose by 34.2%.
+  project: human-robot-collaboration
+  selected: true
+  verified: true
+
+- id: infotech-2025-deepfake
+  title: 'Deepfake Detection in AI: Methods, Experiments, and Future Directions'
+  authors: []  # author list not stated in CV — confirm
+  venue: 'INFOTECH 2025, conference proceedings (ISBN 978-9952-8513-4-2)'
+  venueShort: 'INFOTECH 2025'
+  year: 2025
+  type: student-paper
+  status: published
+  statusNote: 'Published in conference proceedings.'
+  verified: false
+
+- id: iitd-2025-heritage
+  title: 'Digitization of Cultural Heritage and Virtual Tourism'
+  authors: []  # author list not stated in CV — confirm
+  venue: 'IITD 2025, conference proceedings (ISBN 978-625-5532-94-7)'
+  venueShort: 'IITD 2025'
+  location: 'Ankara, Türkiye'
+  year: 2025
+  type: student-paper
+  status: published
+  statusNote: 'Published in conference proceedings.'
+  verified: false
+
+- id: isc-2025-ev-charging
+  title: 'Smart Wireless Electric Car Charging Station with AI and Solar Power'
+  authors: []  # author list not stated in CV — confirm
+  venue: '6th International Science Conference, conference proceedings'
+  venueShort: '6th Int. Science Conf. 2025'
+  year: 2025
+  type: student-paper
+  status: published
+  statusNote: 'Published in conference proceedings.'
+  project: renewable-energy
+  verified: false

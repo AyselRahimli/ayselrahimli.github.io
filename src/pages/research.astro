@@ -1,0 +1,71 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import ProjectRow from '@/components/ProjectRow.astro';
+import StatusTag from '@/components/StatusTag.astro';
+import { render } from 'astro:content';
+import { getProjects, getResearch } from '@/lib/content';
+import { url } from '@/lib/url';
+
+const all = await getProjects();
+const cases = all.filter((p) => p.data.caseStudy);
+const others = all.filter((p) => !p.data.caseStudy);
+const themes = await Promise.all(
+  (await getResearch()).map(async (t) => ({
+    t,
+    Content: (await render(t)).Content,
+    items: others.filter((p) => p.data.themes[0] === t.id),
+  })),
+);
+---
+<Base title="Research" description="Research case studies and projects by Aysel Rahimli: reliable multi-agent AI, structure-aware learning, how models learn and unlearn, and human-centred systems.">
+  <PageHeader
+    eyebrow="Research"
+    title="Case studies and projects"
+    lede="Each case study covers the question, my contribution, the method, the results and the limitations."
+  />
+
+  <section class="wrap" aria-labelledby="cs">
+    <h2 id="cs" class="sr-only">Case studies</h2>
+    {cases.map((p) => <ProjectRow project={p} />)}
+  </section>
+
+  <section class="wrap mt-16" aria-labelledby="dirs">
+    <h2 id="dirs" class="border-t border-ink pt-4 font-serif text-[1.85rem]">More work, by research direction</h2>
+    {
+      themes.map(({ t, Content, items }) => (
+        <div id={t.id} class="scroll-mt-24 border-b border-rule py-8">
+          <h3 class="font-serif text-[1.4rem] leading-snug">{t.data.title}</h3>
+          <p class="mt-1 max-w-[60ch] text-muted">{t.data.question}</p>
+          {items.length > 0 && (
+            <ul class="mt-4 grid gap-x-10 gap-y-3 md:grid-cols-2">
+              {items.map((p) => (
+                <li class="font-sans text-[0.95rem] leading-snug">
+                  <a class="link" href={url(`/projects/${p.id}/`)}>{p.data.short ?? p.data.title}</a>
+                  {p.data.status !== 'completed' && <span class="ml-2 align-middle"><StatusTag status={p.data.status} /></span>}
+                  <span class="block text-[0.85rem] text-faint">{p.data.period}{p.data.context && ` · ${p.data.context}`}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <details class="group mt-4">
+            <summary class="cursor-pointer font-sans text-sm text-accent hover:underline">Problem, findings and open questions</summary>
+            <div class="prose-research mt-4 max-w-[46rem] [&_h3]:!mt-6 [&_h3]:!border-0 [&_h3]:!pt-0 [&_h3]:font-sans [&_h3]:!text-[0.78rem] [&_h3]:font-semibold [&_h3]:uppercase [&_h3]:tracking-[0.12em] [&_h3]:text-faint">
+              <Content />
+            </div>
+          </details>
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="wrap mt-14" aria-labelledby="next">
+    <h2 id="next" class="font-serif text-[1.6rem]">Next directions</h2>
+    <ul class="mt-4 grid gap-x-10 gap-y-3 text-[0.98rem] text-muted md:grid-cols-2">
+      <li><strong class="font-semibold text-ink">Measuring information loss</strong> across agent handoffs, with open benchmarks.</li>
+      <li><strong class="font-semibold text-ink">Inductive bias beyond equivariance</strong> in quantum and classical geometric learning.</li>
+      <li><strong class="font-semibold text-ink">Verifiable forgetting</strong>: unlearning whose effect can be checked.</li>
+      <li><strong class="font-semibold text-ink">Reliable for the user</strong>: calibrated feedback in learning and coaching systems.</li>
+    </ul>
+  </section>
+</Base>

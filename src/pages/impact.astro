@@ -1,0 +1,147 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import Figure from '@/components/Figure.astro';
+import { getCollection } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+import { url, isExternal } from '@/lib/url';
+
+import gcCohort from '@/assets/photos/gcylp-2025-cohort.jpg';
+import gcItu from '@/assets/photos/gcylp-2025-itu.jpg';
+import jacafa from '@/assets/photos/jacafa-2025-ceremony.jpg';
+import teknofest from '@/assets/photos/teknofest-2025-award.jpg';
+import teknoFlag from '@/assets/photos/teknofest-2025-team-flag.jpg';
+import saf from '@/assets/photos/saf-2024-bronze.jpg';
+import accessbank from '@/assets/photos/accessbank-bizden-biznese-2025.jpg';
+import witFinal from '@/assets/photos/wit-cca-2026-finalists.jpg';
+import aqrar from '@/assets/photos/aqrar-biznes-festival-2025.jpg';
+import jacafaTashkent from '@/assets/photos/jacafa-2026-tashkent.jpg';
+import enactus from '@/assets/photos/enactus-2025-national.jpg';
+import tusi from '@/assets/photos/tusi-demoday-paraplay.jpg';
+
+type Photo = { src: ImageMetadata; alt: string; caption: string; crop?: string; wide?: boolean };
+type Group = { id: string; title: string; note: string; cats: string[]; photos: Photo[] };
+
+const awards = (await getCollection('awards')).filter((a) => a.id !== 'generation-connect');
+
+const groups: Group[] = [
+  {
+    id: 'scholarships',
+    title: 'Scholarships',
+    note: 'Merit-based awards made to me individually.',
+    cats: ['scholarship'],
+    photos: [
+      { src: jacafa, alt: 'Aysel Rahimli holding her JACAFA Foundation and Nippon Foundation scholarship certificate beside a Scholarship Awarding Ceremony banner, next to a foundation representative.', caption: 'JACAFA Foundation scholarship ceremony, November 2025, sponsored by The Nippon Foundation.', crop: 'aspect-[4/3] object-cover object-[50%_28%]' },
+      { src: jacafaTashkent, alt: 'Aysel Rahimli speaking at a lectern in Tashkent under a screen showing the logos of the JACAFA Foundation, The Nippon Foundation and the University of Tsukuba.', caption: 'Speaking at a JACAFA Foundation event with The Nippon Foundation and the University of Tsukuba, Tashkent, 10 April 2026.', crop: 'aspect-[4/3] object-cover object-[50%_52%]' },
+    ],
+  },
+  {
+    id: 'competitions',
+    title: 'Competitions and medals',
+    note: 'Competition results were achieved as part of a team unless marked otherwise.',
+    cats: ['competition'],
+    photos: [
+      { src: teknofest, alt: 'The Navetra team of four on stage at TEKNOFEST 2025 holding a third-place prize board and a bronze trophy.', caption: 'TEKNOFEST 2025, Istanbul: 3rd place, Smart Transportation Competition, for Navetra.', wide: true, crop: 'aspect-[16/9] object-cover object-[50%_62%]' },
+      { src: teknoFlag, alt: 'Five team members in red TEKNOFEST shirts holding the Azerbaijani flag and a bronze trophy on stage.', caption: 'TEKNOFEST 2025, Istanbul: the team with the Azerbaijani flag.', crop: 'aspect-[4/3] object-cover' },
+      { src: saf, alt: 'Aysel Rahimli and a teammate holding bronze medals with an organiser in front of the SAF24 Green STEAM Festival Azerbaijan backdrop.', caption: 'SAF24 Green STEAM Festival, October 2024: bronze medal.', crop: 'aspect-[4/3] object-cover object-[50%_40%]' },
+    ],
+  },
+  {
+    id: 'entrepreneurship',
+    title: 'Entrepreneurship',
+    note: 'Funding listed here went to team projects or startups, not to me personally. Amounts are shown per item and are never combined.',
+    cats: ['startup-investment', 'team-grant', 'entrepreneurship'],
+    photos: [
+      { src: accessbank, alt: 'A team of four with two programme representatives holding a 20,000 manat second-place board at the Bizdən Biznesə by AccessBank event.', caption: '“Bizdən Biznesə” by AccessBank, with KOBIA: 2nd place (2026) and a 20,000 ₼ investment for Luminex.', wide: true, crop: 'aspect-[16/9] object-cover' },
+      { src: enactus, alt: 'The Baku Higher Oil School team holding the university flag and a trophy at the Enactus Azerbaijan 2025 national competition.', caption: 'Enactus Azerbaijan National Competition, August 2025, with the BHOS team.', crop: 'aspect-[4/3] object-cover' },
+      { src: tusi, alt: 'Aysel Rahimli at a Paraplay stand presenting a TEKNOFEST trophy and a glass award reading IV TUSİ incubation programme DemoDay, winner, 2nd place.', caption: 'With the Paraplay project: a TEKNOFEST trophy and 2nd place at the IV “TUSİ” incubation programme DemoDay.', crop: 'aspect-[4/3] object-cover object-[50%_62%]' },
+      { src: aqrar, alt: 'Group photograph of young participants with President Ilham Aliyev in front of a map of Azerbaijan titled Aqrar Biznes Festivalları 2022–2025.', caption: 'Aqrar Biznes Festivalı 2025: presenting the Agrowise team’s project, with President Ilham Aliyev.', wide: true, crop: 'aspect-[16/9] object-cover' },
+    ],
+  },
+  {
+    id: 'recognition',
+    title: 'Recognition and public engagement',
+    note: '',
+    cats: ['recognition'],
+    photos: [
+      { src: witFinal, alt: 'Stage screen at the Women in Tech CCA Awards showing the Aspiring Teen Award finalists, including Aysel Rahimli, Junior Security Research Specialist, SOCAR Tech.', caption: 'WOMEN IN TECH® CCA Awards, Tashkent: Aspiring Teen Award finalists.', crop: 'aspect-[4/3] object-cover object-[45%_50%]' },
+    ],
+  },
+];
+const catRank = (c: string) => ['startup-investment', 'team-grant', 'entrepreneurship'].indexOf(c);
+---
+<Base title="Impact & Leadership" description="Fellowships, scholarships, competition results, entrepreneurship and recognition of Aysel Rahimli.">
+  <PageHeader
+    eyebrow="Impact & leadership"
+    title="Recognition, and the work behind it"
+    lede="Team results and team funding are labelled as such; amounts are never combined."
+  />
+
+  <nav class="wrap -mt-4 pb-12" aria-label="On this page">
+    <ul class="flex flex-wrap gap-2 font-sans text-sm">
+      {[['fellowship', 'Fellowship'], ...groups.map((g) => [g.id, g.title])].map(([id, t]) => (
+        <li><a class="inline-block rounded-full border border-rule-strong px-3.5 py-1.5 text-muted transition-colors hover:border-accent hover:text-accent" href={`#${id}`}>{t}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <!-- Fellowship -->
+  <section class="wrap scroll-mt-24 pb-20" id="fellowship" aria-labelledby="gc">
+    <div class="grid gap-10 border-t border-ink pt-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+      <div>
+        <p class="eyebrow mb-3">Fellowship · 2025–2026</p>
+        <h2 id="gc" class="font-serif text-[2rem] leading-tight">ITU &amp; Huawei Generation Connect Young Leadership Programme</h2>
+      </div>
+      <div class="text-[1.05rem] leading-relaxed">
+        <p>Selected for the programme's second cohort (2025–2026), one of 31 fellows chosen from over 6,800 applications from 156 countries. Run by the International Telecommunication Union with Huawei, the programme supports young leaders with training, mentorship and funding to implement digital development projects, and included an in-person week in Geneva in July 2025.</p>
+        <p class="mt-4">I was selected for <a class="link" href={url('/projects/accesspath/')}>AccessPath: Digital Access for Everyone</a>, a project addressing economic inclusion for marginalised communities through digital-skill development, career readiness and job placement, supported by a US$5,000 project grant.</p>
+      </div>
+    </div>
+    <div class="mt-10 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <Figure src={gcCohort} alt="Group photograph of the Generation Connect Young Leadership Programme fellows with ITU officials in Geneva." caption="The 2025–2026 cohort during Generation Connect Week in Geneva. Photo: ITU." sizes="(min-width: 1024px) 42rem, 100vw" imgClass="aspect-[16/9] object-cover" />
+      <Figure src={gcItu} alt="Aysel Rahimli, wearing an ITU lanyard, in conversation with an ITU official and other fellows in Geneva." caption="In conversation during the programme week in Geneva. Photo: ITU." sizes="(min-width: 1024px) 26rem, 100vw" imgClass="aspect-[16/9] lg:aspect-[4/3] object-cover" />
+    </div>
+  </section>
+
+  {
+    groups.map((g) => {
+      const items = awards
+        .filter((a) => g.cats.includes(a.data.category))
+        .sort((a, b) => b.data.year.localeCompare(a.data.year) || catRank(a.data.category) - catRank(b.data.category));
+      return (
+        <section class="wrap scroll-mt-24 pb-20" id={g.id} aria-labelledby={`h-${g.id}`}>
+          <div class="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 border-t border-ink pt-6">
+            <h2 id={`h-${g.id}`} class="font-serif text-[2rem] leading-tight">
+              {g.title}
+            </h2>
+            {g.note && <p class="max-w-[34rem] font-sans text-sm text-faint">{g.note}</p>}
+          </div>
+          <div class="mt-8 grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+            <div class="grid content-start gap-5 sm:grid-cols-2">
+              {g.photos.map((p) => (
+                <Figure class={p.wide || g.photos.length === 1 ? 'sm:col-span-2' : ''} src={p.src} alt={p.alt} caption={p.caption} sizes={p.wide || g.photos.length === 1 ? '(min-width: 1024px) 36rem, 100vw' : '(min-width: 1024px) 18rem, (min-width: 640px) 50vw, 100vw'} imgClass={p.crop} />
+              ))}
+            </div>
+            <ul class="divide-y divide-rule self-start border-b border-rule">
+              {items.map((a) => (
+                <li class="grid gap-1 py-4 sm:grid-cols-[4rem_1fr_auto] sm:gap-5">
+                  <span class="font-sans text-sm font-medium text-faint">{a.data.year}</span>
+                  <div>
+                    <p class="font-serif text-[1.13rem] leading-snug">
+                      {a.data.href ? <a class="hover:text-accent" href={url(a.data.href)} rel={isExternal(a.data.href) ? 'noopener' : undefined}>{a.data.title}</a> : a.data.title}
+                    </p>
+                    <p class="mt-0.5 font-sans text-[0.88rem] text-muted">{a.data.org}. {a.data.description}</p>
+                  </div>
+                  <span class="font-sans text-[0.82rem] text-muted sm:text-right">
+                    {a.data.amount && <span class="block font-medium text-ink">{a.data.amount}</span>}
+                    <span class="text-faint">{a.data.scope === 'team' ? 'Team' : 'Individual'}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      );
+    })
+  }
+</Base>

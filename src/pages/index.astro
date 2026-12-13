@@ -1,0 +1,134 @@
+---
+import Base from '@/layouts/Base.astro';
+import SectionHeading from '@/components/SectionHeading.astro';
+import PublicationItem from '@/components/PublicationItem.astro';
+import NewsList from '@/components/NewsList.astro';
+import ProjectThumb from '@/components/ProjectThumb.astro';
+import StatusTag from '@/components/StatusTag.astro';
+import { getCollection } from 'astro:content';
+import { SITE, INTRO } from '@/lib/site';
+import { url } from '@/lib/url';
+import { getProjects, getPublications, getNews } from '@/lib/content';
+
+const featured = (await getProjects()).filter((p) => p.data.featured).slice(0, 4);
+const pubs = (await getPublications()).filter((p) => p.data.selected);
+const news = (await getNews()).slice(0, 4);
+const awards = (await getCollection('awards')).filter((a) => a.data.featured);
+import { Image } from 'astro:assets';
+import deepsecStage from '@/assets/photos/deepsec-2026-stage.jpg';
+import heroPhoto from '@/assets/photos/hero-girls-in-ict.jpg';
+---
+<Base>
+  <!-- Hero -->
+  <section class="relative isolate overflow-hidden border-b border-rule bg-paper-2">
+    <div class="wrap grid items-center gap-12 pt-12 pb-16 sm:pt-16 lg:grid-cols-[1.12fr_0.88fr] lg:gap-16 lg:pb-24">
+      <div>
+        <p class="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-white px-3.5 py-1.5 font-sans text-[0.8rem] font-medium text-accent">
+          <span class="size-1.5 rounded-full bg-accent" aria-hidden="true"></span>{SITE.role} · {SITE.location}
+        </p>
+        <h1 class="mt-7 font-serif text-[clamp(3rem,1.6rem+5.4vw,5.6rem)] leading-[0.98] font-[420] tracking-[-0.025em]">
+          Aysel<br />Rahimli
+        </h1>
+        <p class="mt-6 max-w-[24ch] font-serif text-[1.55rem] italic leading-snug text-accent sm:text-[1.75rem]">{SITE.tagline}</p>
+        <p class="mt-6 max-w-[54ch] text-[1.08rem] leading-relaxed text-muted">{INTRO}</p>
+        <div class="mt-9 flex flex-wrap items-center gap-3">
+          <a class="btn" href={url('/research/')}>Explore my research <span aria-hidden="true">→</span></a>
+          <a class="btn-ghost" href={url('/cv/')}>CV</a>
+          <ul class="ml-1 flex flex-wrap gap-x-5 gap-y-2 font-sans text-[0.92rem]">
+            <li><a class="link" href={SITE.links.github} rel="me">GitHub</a></li>
+            <li><a class="link" href={SITE.links.linkedin} rel="me">LinkedIn</a></li>
+            <li><a class="link" href={SITE.links.orcid} rel="me">ORCID</a></li>
+          </ul>
+        </div>
+      </div>
+      <figure class="relative mx-auto w-full max-w-[26rem] lg:max-w-none">
+        <div aria-hidden="true" class="absolute -right-3 -bottom-3 h-full w-full rounded-[28px] bg-accent/15 sm:-right-5 sm:-bottom-5"></div>
+        <Image src={heroPhoto} alt="Aysel Rahimli speaking at the Girls in ICT podium in Tirana, in front of the UN, ITU, Albanian and EU flags." widths={[420, 640, 900]} sizes="(min-width: 1024px) 30rem, 26rem" loading="eager" fetchpriority="high" class="relative aspect-[4/5] w-full rounded-[24px] object-cover object-[50%_58%] shadow-[0_40px_80px_-40px_rgba(16,32,51,0.55)]" />
+        <figcaption class="absolute -bottom-6 left-4 right-10 rounded-2xl border border-white/70 bg-white/90 px-4 py-3 font-sans text-[0.82rem] leading-snug text-muted shadow-[0_18px_40px_-22px_rgba(16,32,51,0.45)] backdrop-blur sm:left-6 sm:right-auto">
+          <span class="block font-medium text-ink">ITU Girls in ICT Day 2026</span>
+          Speaker, Tirana, Albania
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Facts strip -->
+  <section class="wrap pt-6 pb-20" aria-label="At a glance">
+    <dl class="grid gap-3 font-sans text-[0.9rem] sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-rule bg-white/80 p-5 shadow-[0_10px_30px_-24px_rgba(16,32,51,0.5)]"><dt class="eyebrow mb-2 text-faint">Currently</dt><dd>Junior Security Research Specialist, <span class="whitespace-nowrap">SOCAR Tech</span></dd></div>
+      <div class="rounded-2xl border border-rule bg-white/80 p-5 shadow-[0_10px_30px_-24px_rgba(16,32,51,0.5)]"><dt class="eyebrow mb-2 text-faint">Education</dt><dd>B.Eng. Process Automation Engineering, Baku Higher Oil School, 2027</dd></div>
+      <div class="rounded-2xl border border-rule bg-white/80 p-5 shadow-[0_10px_30px_-24px_rgba(16,32,51,0.5)]"><dt class="eyebrow mb-2 text-faint">Latest</dt><dd>Paper accepted at <a class="link" href={url('/publications/#qai-2026-sp-hqnn')}>IEEE QAI 2026</a>; speaker at DeepSec 2026</dd></div>
+      <div class="rounded-2xl border border-rule bg-white/80 p-5 shadow-[0_10px_30px_-24px_rgba(16,32,51,0.5)]"><dt class="eyebrow mb-2 text-faint">Fellowship</dt><dd>ITU &amp; Huawei Generation Connect, 2025–2026</dd></div>
+    </dl>
+  </section>
+
+  <!-- Featured work -->
+  <section class="wrap pb-24" aria-labelledby="work">
+    <SectionHeading id="work" title="Selected research" href="/research/" linkLabel="All research" />
+    <div class="grid gap-x-10 gap-y-14 md:grid-cols-2">
+      {
+        featured.map((p, i) => (
+          <article class="group relative">
+            <ProjectThumb project={p} eager={i < 2} />
+            <p class="meta mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>{p.data.period}</span>
+              {p.data.status === 'ongoing' && <StatusTag status="ongoing" />}
+              {p.data.recognition && <span class="text-muted">· {p.data.recognition}</span>}
+            </p>
+            <h3 class="mt-2 font-serif text-[1.6rem] leading-tight">
+              <a class="card-link after:absolute after:inset-0" href={url(`/projects/${p.id}/`)}>{p.data.short ?? p.data.title}</a>
+            </h3>
+            <p class="mt-3 text-muted">{p.data.summary}</p>
+            <p class="mt-4 font-sans text-sm font-medium text-accent">Read the case study <span class="arrow" aria-hidden="true">→</span></p>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Pull quote -->
+  <section class="band" aria-label="From my DeepSec 2026 talk">
+    <div class="wrap grid gap-8 py-14 lg:grid-cols-[1fr_20rem] lg:items-end lg:gap-16">
+      <blockquote>
+        <p class="font-serif text-[clamp(2.2rem,1.4rem+3vw,3.6rem)] italic leading-[1.08] tracking-[-0.015em]">
+          <span class="text-accent">“</span>Can I see the receipt?<span class="text-accent">”</span>
+        </p>
+        <p class="mt-5 max-w-[52ch] text-[1.02rem] text-muted">Every agent claim should come with evidence an analyst can check.</p>
+      </blockquote>
+      <div class="font-sans text-sm">
+        <Image src={deepsecStage} alt="Aysel Rahimli at the DeepSec lectern beside the title slide of her talk, Damage Report: What breaks when LLM agents run your SOC." widths={[400, 640]} sizes="(min-width: 1024px) 20rem, 100vw" class="mb-5 aspect-[4/3] w-full rounded-xl object-cover" />
+        <p class="text-faint">DeepSec 2026, Vienna</p>
+        <p class="mt-1 font-medium">“Damage Report: What Breaks When LLM Agents Run Your SOC”</p>
+        <a class="link-arrow mt-4" href={url('/projects/multi-agent-orchestration/')}>The five cases <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Publications + news -->
+  <section class="wrap grid gap-16 py-24 lg:grid-cols-[1.25fr_1fr]">
+    <div aria-labelledby="pubs">
+      <SectionHeading id="pubs" title="Selected publications" href="/publications/" linkLabel="All" />
+      <div class="-mt-6 divide-y divide-rule">{pubs.map((p) => <PublicationItem pub={p} compact />)}</div>
+    </div>
+    <div aria-labelledby="news">
+      <SectionHeading id="news" title="News" />
+      <div class="-mt-4"><NewsList items={news} /></div>
+    </div>
+  </section>
+
+  <!-- Recognition -->
+  <section class="wrap pb-8" aria-labelledby="rec">
+    <SectionHeading id="rec" title="Recognition" href="/impact/" linkLabel="Impact & leadership" />
+    <ul class="grid gap-4 sm:grid-cols-3">
+      {
+        awards.map((a) => (
+          <li class="rounded-2xl border border-rule bg-white/80 p-6 shadow-[0_10px_30px_-24px_rgba(16,32,51,0.5)]">
+            <p class="font-sans text-[0.8rem] text-faint">{a.data.year} · {a.data.org}</p>
+            <p class="mt-2 font-serif text-[1.2rem] leading-snug">{a.data.title}</p>
+            <p class="mt-2 text-[0.93rem] text-muted">{a.data.description}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>

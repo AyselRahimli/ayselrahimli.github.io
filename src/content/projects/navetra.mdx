@@ -1,0 +1,100 @@
+---
+title: 'Navetra: Spatio-Temporal Graph Learning for City-Scale Traffic Forecasting'
+short: 'Navetra: city-scale traffic forecasting'
+summary: 'Next-hour speed forecasting for every road segment of Istanbul, combining a graph convolutional network over the road network with a PatchTST-style temporal transformer, built for route planning.'
+period: '2025'
+status: completed
+caseStudy: true
+featured: true
+order: 4
+recognition: 'TEKNOFEST 2025 Smart Transportation Competition, 3rd place'
+role: 'Team member; built the forecasting pipeline in the public repository'
+context: 'Team of four, TEKNOFEST 2025 Smart Transportation Competition (university level)'
+themes: ['structure']
+methods: ['Graph neural networks', 'Spatio-temporal forecasting', 'Transformers', 'PyTorch Geometric', 'GeoPandas']
+links:
+  - { label: 'Code on GitHub', href: 'https://github.com/AyselRahimli/Navetra-TeknofestBronzeMedal' }
+cover:
+  src: '../../assets/projects/navetra/readme_city_scale_prediction.png'
+  alt: 'Map of Istanbul with road segments coloured by predicted speed on both sides of the Bosphorus.'
+---
+
+import Diagram from '@/components/Diagram.astro';
+import Callout from '@/components/Callout.astro';
+import Figure from '@/components/Figure.astro';
+import NavetraPipeline from '@/components/diagrams/NavetraPipeline.astro';
+import curves from '@/assets/projects/navetra/training_curves.png';
+import segments from '@/assets/projects/navetra/readme_segment_forecasts.png';
+import city from '@/assets/projects/navetra/readme_city_scale_prediction.png';
+import award from '@/assets/photos/teknofest-2025-award.jpg';
+
+## Overview
+
+Traffic is a spatio-temporal process: congestion on one road depends on its own recent history and on what is happening on the roads connected to it. Navetra forecasts next-hour speeds for every segment of a city-scale road network, as the basis for recommending routes and departure times. Developed with a team of four, it won 3rd place (Bronze Medal) in the university-level Smart Transportation Competition at TEKNOFEST 2025 in Istanbul.
+
+<Figure src={award} alt="Four team members in red TEKNOFEST shirts on stage holding a third-place prize board for the TEKNOFEST 2025 Smart Transportation Competition and a bronze trophy." caption="The Navetra team receiving 3rd place in the Smart Transportation Competition, TEKNOFEST 2025, Istanbul (September 2025)." loading="eager" />
+
+## Research question
+
+**How can a model represent *where* (the road network's structure) and *when* (daily and weekly rhythms) at the same time, at the scale of an entire city?**
+
+## Representation: roads as a graph
+
+The road network of Istanbul was extracted from OpenStreetMap geometry with GeoPandas, filtered by road hierarchy, and cleaned by snapping intersections within 20 metres. It was then converted into a **line graph**: each road *segment* is a node, and two segments are connected when they share an endpoint. This puts the quantity being predicted, speed on a segment, directly on the nodes, where graph neural networks operate. Only the largest connected component is kept.
+
+<Figure src={city} alt="Istanbul road network with segments coloured green, orange or red by predicted speed." caption="Predicted speeds over the extracted Istanbul network, from the project's map front end. A few long straight edges crossing the water are artefacts of network extraction. Map data © OpenStreetMap contributors." />
+
+## Model
+
+<Diagram label="Navetra pipeline" caption="Navetra's forecasting pipeline as implemented in the public repository.">
+  <NavetraPipeline />
+</Diagram>
+
+The main model separates the two kinds of dependency:
+
+- **Spatial.** A two-layer graph convolutional network (GCN) is applied to the road graph at each of the last 12 hourly time steps, producing a 64-dimensional embedding per segment per hour. Each segment's representation now reflects its neighbourhood.
+- **Temporal.** Each segment's 12-step sequence of embeddings is split into patches and processed by a PatchTST-style transformer encoder (patch length 4, model width 96, three layers, eight heads). The final token predicts next-hour speed.
+
+```python
+class DSTCGCN_PatchTST(nn.Module):
+    def forward(self, x, edge_index):        # x: [N, L, F]
+        H_seq = self.spatial(x, edge_index)  # [N, L, spatial_dim]  GCN at every time step
+        y = self.temporal(H_seq)             # [N, 1]               patch transformer over time
+        return y
+```
+
+Two alternatives are implemented for comparison: a GCN that sees only the most recent time step, and a graph-attention model (GAT) with temporal self-attention. Training uses a Huber loss, Adam (learning rate 10⁻³), gradient clipping and early stopping, on a **time-ordered** 80/20 split so that the model is never validated on hours earlier than those it trained on.
+
+## Data
+
+<Callout title="Synthetic traffic, real topology">
+  <p>The road network is real. The traffic signals used for training in the public repository are <strong>synthetic</strong>: a generator assigns each segment and hour 22 features (speed and congestion indicators, weather, cyclical time encodings), with base speeds by road type, rush-hour, night and weekend effects, random weather and spatial smoothing between similar neighbouring roads. This made it possible to build and test the full city-scale pipeline before real sensor data was available, but it also means the results below measure how well the model learns the generator's patterns, not real Istanbul traffic.</p>
+</Callout>
+
+## Results
+
+<Figure src={curves} alt="Training and validation loss curves and validation MAE over about 55 epochs, with the best validation MAE of 0.028 marked at epoch 51." caption="Training curves. Best validation MAE 0.0282 in normalised units at epoch 51, roughly 2.8 km/h, since speeds are scaled by 1/100. Measured on synthetic data." />
+
+The model fits the synthetic dynamics closely. Because the generator has no autoregressive temporal dynamics (each hour is generated from global conditions plus noise), this number says more about pipeline correctness than about forecasting difficulty. A systematic comparison against the GCN-only and GAT baselines is not yet included in the repository.
+
+<Figure src={segments} alt="Zoomed map view of individual road segments on both sides of the Bosphorus coloured by forecast speed." caption="Segment-level forecasts served through the prediction API and visualised on a Leaflet map. Map data © OpenStreetMap contributors." />
+
+## From forecasts to routes
+
+The intended use is time-dependent routing: weighting each segment by its *predicted* travel time at the moment a driver would reach it, and searching over departure windows. The public repository contains the forecasting model and a prediction API (`/predict`, `/model/info`); the routing layer is not part of it.
+
+## Limitations
+
+- Trained and evaluated on synthetic traffic, so real-world accuracy is not yet established.
+- The graph is static; congestion that changes which roads influence each other (incidents, closures) is not modelled.
+- Results come from single runs without reported variance or baseline comparisons.
+
+## What I learned
+
+Representing a city as a graph is a modelling decision with consequences: choosing segments rather than intersections as nodes, and deciding how to snap geometry, shaped everything downstream. I also learned how easily a synthetic-data pipeline can produce reassuring curves, and why a result is only as meaningful as the data-generating process behind it.
+
+## Next steps
+
+- Train and evaluate on real traffic observations (open probe or sensor data), with the GCN-only and GAT models as baselines and naive baselines such as "same hour last week".
+- Learn a dynamic adjacency, so the graph can change with conditions.
+- Measure what matters for routing (travel-time error on real trips), not only per-segment speed error.

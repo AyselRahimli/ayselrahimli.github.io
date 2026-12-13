@@ -1,0 +1,57 @@
+# Articles, posts and videos by others that mention Aysel. Newest first by date.
+# kind: article | post | video | interview
+- id: socartech-deepsec-2026
+  date: '2026-12'
+  outlet: 'SOCAR Tech (LinkedIn)'
+  kind: post
+  title: 'SOCAR Tech at DeepSec 2026, Vienna'
+  note: 'Company announcement of the DeepSec talk “Damage Report: What Breaks When LLM Agents Run Your SOC”.'
+  href: 'https://lnkd.in/p/dDH6Nqmd'
+
+- id: wit-aspiring-teen-2026
+  date: '2026'
+  outlet: 'WOMEN IN TECH® Global (LinkedIn)'
+  kind: post
+  title: 'Aspiring Teen Award finalists, Caucasus & Central Asia'
+  note: 'Named among the finalists of the Aspiring Teen Award (CCA region).'
+  href: 'https://lnkd.in/p/d-QX94a2'
+
+- id: itu-girls-in-ict-2026-webcast
+  date: '2026-04-23'
+  outlet: 'ITU (YouTube)'
+  kind: video
+  title: 'ITU Global Celebration of Girls in ICT Day 2026'
+  note: 'Livestream recording of the global celebration in Tirana.'
+  href: 'https://www.youtube.com/live/DuuaDEgl4vY'
+
+- id: mag-interview
+  date: ''
+  outlet: 'MAG – Müasir Azərbaycan Gənci (YouTube)'
+  kind: interview
+  title: 'Universitetdən iş həyatına: Gəncləri nə gözləyir?'
+  note: 'Interview (in Azerbaijani) on moving from university into a first job.'
+  href: 'https://www.youtube.com/watch?v=-eHv1NvQtHE&t=1250s'
+
+- id: cir-luminex-2025
+  date: '2025'
+  outlet: 'BHOS Center for Innovation and Research (LinkedIn)'
+  kind: post
+  title: 'Luminex wins 2nd place in “From Us to Business”'
+  note: 'Team of five Automation Engineering students; solar-panel glass technology.'
+  href: 'https://lnkd.in/p/dpnczKZ9'
+
+- id: azertag-mlsa-2025
+  date: '2025-01-31'
+  outlet: 'AZERTAC – Azerbaijan State News Agency'
+  kind: article
+  title: 'BHOS student selected as Azerbaijani student representative for Microsoft'
+  note: 'Selection for the Microsoft Learn Student Ambassadors programme.'
+  href: 'https://azertag.az/en/xeber/bhos_student_selected_as_azerbaijani_student_representative_for_microsoft-3398707'
+
+- id: bhos-news-1933
+  date: ''
+  outlet: 'Baku Higher Oil School'
+  kind: article
+  title: '“My goal has always been to become a BHOS student”'
+  note: 'University news profile from admission to BHOS.'
+  href: 'https://bhos.edu.az/en/news/1933'
