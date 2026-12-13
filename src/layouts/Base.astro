@@ -37,7 +37,7 @@ const person = {
   url: new URL(url('/'), Astro.site).href,
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Baku Higher Oil School' },
   knowsAbout: ['Trustworthy AI', 'Multi-agent systems', 'Machine learning', 'Quantum machine learning'],
-  sameAs: [SITE.links.github, SITE.links.linkedin, SITE.links.scholar, SITE.links.orcid].filter(Boolean),
+  sameAs: [SITE.links.github, SITE.links.linkedin, SITE.links.scholar, SITE.links.orcid, SITE.links.openreview].filter(Boolean),
 };
 const ld = [person, ...jsonLd];
 ---

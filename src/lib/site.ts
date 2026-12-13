@@ -4,7 +4,7 @@
  */
 export const SITE = {
   name: 'Aysel Rahimli',
-  title: 'Aysel Rahimli — AI Research',
+  title: 'Aysel Rahimli | AI Research',
   role: 'AI Researcher & Engineer',
   tagline: 'Building intelligent systems we can understand, trust, and rely on.',
   description:
@@ -16,6 +16,7 @@ export const SITE = {
     linkedin: 'https://www.linkedin.com/in/aysel-rahimli/',
     scholar: '' as string,
     orcid: 'https://orcid.org/0009-0005-8952-5472' as string,
+    openreview: 'https://openreview.net/profile?id=~Aysel_Rahimli2',
   },
   /** Path (relative to /public) of the public CV PDF. Empty = not yet approved. */
   cvPdf: '' as string,
